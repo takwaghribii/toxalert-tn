@@ -1,0 +1,11 @@
+# Compiled binaries and temporary files
+build/
+.pio/
+*.bin
+*.hex
+*.elf
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini

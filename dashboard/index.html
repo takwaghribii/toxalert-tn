@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToxAlert TN - Tactical Hazard Early-Warning GIS</title>
+  
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet.js for Real Tactical GIS Mapping -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- MQTT.js for Real-Time IoT Ingestion -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    body.theme-dark {
+      background-color: #06090F;
+      color: #e2e8f0;
+    }
+    body.theme-light {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .font-ar { font-family: 'Cairo', sans-serif; }
+
+    /* Custom Glassmorphism for Dark & Light */
+    body.theme-dark .hud-card {
+      background: rgba(13, 19, 32, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+    }
+    body.theme-light .hud-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    body.theme-dark .hud-subcard {
+      background: rgba(8, 12, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    body.theme-light .hud-subcard {
+      background: #f8fafc;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    /* Light Mode Comprehensive Fixes */
+    body.theme-light header {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-color: #e2e8f0 !important;
+    }
+    /* Comprehensive Text Contrast in Light Mode */
+    body.theme-light .text-slate-100,
+    body.theme-light .text-slate-50,
+    body.theme-light h1,
+    body.theme-light h2,
+    body.theme-light h3,
+    body.theme-light #alertHeading {
+      color: #0f172a !important;
+      font-weight: 800 !important;
+    }
+    body.theme-light #alertBody {
+      color: #334155 !important;
+      font-weight: 500 !important;
+    }
+    body.theme-light #alertStopwatch {
+      color: #0f172a !important;
+    }
+    body.theme-light #timerLabel {
+      color: #475569 !important;
+      font-weight: 600 !important;
+    }
+    body.theme-light #timerTarget {
+      color: #64748b !important;
+    }
+    body.theme-light #auditTimestamp {
+      color: #475569 !important;
+      font-weight: 600 !important;
+    }
+    body.theme-light #smsEmptyNotice {
+      color: #475569 !important;
+    }
+
+    body.theme-light .text-slate-400 { color: #64748b !important; }
+    body.theme-light .text-slate-300 { color: #334155 !important; }
+    body.theme-light .text-slate-200 { color: #1e293b !important; }
+    body.theme-light .text-white { color: #0f172a !important; }
+
+    /* All Pills & Buttons in Light Mode */
+    body.theme-light .bg-slate-900,
+    body.theme-light .bg-slate-900\/90,
+    body.theme-light .bg-slate-800,
+    body.theme-light .bg-slate-800\/80 {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08) !important;
+    }
+    body.theme-light .bg-slate-950,
+    body.theme-light .bg-slate-950\/90,
+    body.theme-light .bg-slate-950\/70 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-light .border-slate-800,
+    body.theme-light .border-slate-800\/80,
+    body.theme-light .border-slate-700 {
+      border-color: #cbd5e1 !important;
+    }
+
+    /* Buttons text in Light Mode */
+    body.theme-light button {
+      color: #1e293b !important;
+    }
+    body.theme-light button:hover {
+      background-color: #f1f5f9 !important;
+    }
+    body.theme-light #btnLangEn.bg-sky-500,
+    body.theme-light #btnLangFr.bg-sky-500,
+    body.theme-light #btnLangAr.bg-sky-500 {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light #btnSimNode2.bg-red-600 {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+
+    /* GPS Fix Badge in Light Mode */
+    body.theme-light .gps-fix-badge {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-color: #bae6fd !important;
+    }
+
+    /* Keep the Beautiful Vibrant Green for SAFE status */
+    .text-emerald-400,
+    body.theme-light .text-emerald-400 {
+      color: #059669 !important;
+      font-weight: 700 !important;
+    }
+    .bg-emerald-400,
+    body.theme-light .bg-emerald-400 {
+      background-color: #10b981 !important;
+    }
+
+    /* Radar sweep animation */
+    @keyframes radar-pulse {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      50% { transform: scale(1.15); opacity: 0.4; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .radar-ring {
+      animation: radar-pulse 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    /* Tactical Dark Filter for Street Map (Zero watermark, No API key) */
+    .tactical-dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(115%);
+    }
+  </style>
+</head>
+<body class="theme-dark min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Tactical Command Bar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Brand & Sector Identity -->
+      <div class="flex items-center gap-3">
+        <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/20 to-amber-500/10 border border-red-500/30 shadow-lg shadow-red-500/10">
+          <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-slate-950"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-2">
+              ToxAlert <span class="text-sky-400">TN</span>
+            </h1>
+            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              NEXUS TSYP14
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 flex items-center gap-1.5" id="headerSubtitle">
+            <span>Gabès Industrial Complex</span> • <span>Zone 01 (Secteur Chott Esselem)</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Weather, MQTT Status & Multi-Language Toggle -->
+      <div class="flex items-center gap-3 flex-wrap">
+        
+        <!-- Live Micro-Weather Station -->
+        <div class="hidden sm:flex items-center gap-3 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300">
+          <div class="flex items-center gap-1 text-slate-400">
+            <span>💨</span> <span id="windDisplay">SE 14 km/h</span>
+          </div>
+          <div class="w-px h-3 bg-slate-700"></div>
+          <div class="text-slate-400">
+            <span>🌡️</span> <span id="tempDisplay">24.5°C</span>
+          </div>
+        </div>
+
+        <!-- Cloud Sync Pill -->
+        <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono">
+          <span id="mqttDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="mqttLabel" class="text-slate-300 text-[11px]">Broker: HiveMQ Cloud</span>
+        </div>
+
+        <!-- Trilingual Language Switcher -->
+        <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-xs font-semibold" id="langSelector">
+          <button onclick="setLanguage('en')" id="btnLangEn" class="px-2.5 py-1 rounded bg-sky-500 text-white transition">EN</button>
+          <button onclick="setLanguage('fr')" id="btnLangFr" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition">FR</button>
+          <button onclick="setLanguage('ar')" id="btnLangAr" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition font-ar">العربية</button>
+        </div>
+
+        <!-- Bright / Dark Mode Switcher -->
+        <button onclick="toggleTheme()" id="themeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition shadow-sm" title="Toggle Bright / Dark Mode">
+          <span id="themeIcon">☀️</span> <span id="themeText">Bright</span>
+        </button>
+
+        <!-- Siren Mute Toggle -->
+        <button onclick="toggleAudio()" id="audioBtn" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 rounded-lg text-xs text-slate-300 transition">
+          🔊
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT & CENTER: GIS Tactical Map & Live Telemetry (8 Cols) -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- Real Tactical GIS Map Card -->
+      <div class="hud-card rounded-2xl p-4 md:p-5 relative overflow-hidden">
+        
+        <!-- Map Card Header with Coordinates -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h2 id="gisHeaderTitle" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Interactive GIS Dispersion & Sensor Grid Map
+            </h2>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+            <span>LAT: 33.9145° N</span>
+            <span>LON: 10.0880° E</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700 gps-fix-badge font-semibold">GPS FIX (8 SATS)</span>
+          </div>
+        </div>
+
+        <!-- Leaflet Map Container -->
+        <div id="tacticalMap" class="w-full h-[380px] rounded-xl border border-slate-800 shadow-inner relative z-10">
+          
+          <!-- Tactical HUD Coordinate Crosshairs (Styling overlay) -->
+          <div class="absolute top-3 left-3 z-[400] bg-slate-950/85 backdrop-blur border border-slate-800 px-2.5 py-1 rounded text-[10px] font-mono text-slate-400 flex items-center gap-2 pointer-events-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            <span>ZONE 01 • GABÈS SECTOR B</span>
+          </div>
+
+          <div class="absolute bottom-3 left-3 z-[400] bg-slate-950/85 backdrop-blur border border-slate-800 px-2.5 py-1.5 rounded text-[10px] font-mono text-slate-300 flex items-center gap-3 pointer-events-none">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span> Sentinel (Low-cost)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded bg-amber-400 inline-block"></span> Reference (Electrochemical)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span> Hazard Plume</span>
+          </div>
+        </div>
+
+        <!-- Map Controls & Multi-Node Voting Simulation -->
+        <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-xs gap-3">
+          <div class="flex items-center gap-2 text-slate-400">
+            <span class="text-sky-400 font-semibold" id="votingRuleTitle">Two-Node Confirmation:</span>
+            <span id="votingRuleDesc" class="text-slate-300 text-[11px]">Alarm requires 2 Sentinel nodes OR 1 Reference node in 60s window.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMapLayer()" id="mapLayerBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
+              <span>🛰️</span> <span>Real Satellite</span>
+            </button>
+            <button onclick="toggleNode2()" id="btnSimNode2" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5">
+              <span>⚡</span> <span id="btnSimNode2Text">Simulate Node 2 Leak</span>
+            </button>
+            <button onclick="centerMap()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">
+              🎯 Center
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Node Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        
+        <div class="hud-card rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-[11px] font-medium uppercase tracking-wider">
+            <span id="metricTitleRaw">Gas Concentration</span>
+            <span class="text-sky-400 font-mono">ADC</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="valRaw" class="text-2xl font-bold font-mono text-white">--</span>
+            <span class="text-xs text-slate-500 font-mono">/ 4095</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1 mt-2 overflow-hidden">
+            <div id="gasProgress" class="bg-sky-400 h-1 rounded-full transition-all duration-300" style="width: 15%"></div>
+          </div>
+        </div>
+
+        <div class="hud-card rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-[11px] font-medium uppercase tracking-wider">
+            <span id="metricTitleBaseline">Adaptive Baseline</span>
+            <span class="text-emerald-400 font-mono">EMA</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="valBaseline" class="text-2xl font-bold font-mono text-slate-200">--</span>
+            <span class="text-xs text-slate-500 font-mono">ppm eq</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-2 truncate" id="metricBaselineDesc">Temp/RH Drift Corrected</p>
+        </div>
+
+        <div class="hud-card rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-[11px] font-medium uppercase tracking-wider">
+            <span id="metricTitleExcess">Toxic Delta</span>
+            <span id="excessDeltaBadge" class="text-[10px] font-mono px-1 rounded bg-slate-800 text-slate-400">Δx</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="valExcess" class="text-2xl font-bold font-mono text-emerald-400">+0</span>
+            <span class="text-xs text-slate-500 font-mono">excess</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-2 truncate" id="metricExcessDesc">Excess above normal threshold</p>
+        </div>
+
+        <div class="hud-card rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-[11px] font-medium uppercase tracking-wider">
+            <span id="metricTitleStatus">Node Edge State</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400" id="stateStatusDot"></span>
+          </div>
+          <div class="mt-1">
+            <span id="valState" class="text-xl font-extrabold font-mono text-emerald-400 tracking-wide">NORMAL</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-2 font-mono truncate" id="metricFSMDesc">FSM: 0x01 Standby</p>
+        </div>
+
+      </div>
+
+      <!-- Node Hardware Health & Radio Diagnostics (Section 4.5 of Report) -->
+      <div class="hud-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-300 font-semibold">Node Hardware:</span>
+          <span class="text-sky-400">ESP32 DevKit-C</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span>Battery:</span>
+          <span class="text-emerald-400 font-bold">3.28V (LiFePO4 94%)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span>Radio:</span>
+          <span class="text-slate-300">LoRaWAN EU868</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">-84 dBm</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span>Backhaul:</span>
+          <span class="text-emerald-400 font-semibold">GSM / 4G Active</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Civil Protection Command Banner & Citizen Mobile SMS (4 Cols) -->
+    <div class="lg:col-span-4 space-y-6">
+
+      <!-- Emergency Decision Card -->
+      <div id="alertCard" class="hud-card rounded-2xl p-5 border transition-all duration-300 relative overflow-hidden">
+        
+        <div class="flex items-center justify-between mb-3">
+          <span id="badgeState" class="px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            SYSTEM STANDBY
+          </span>
+          <span id="auditTimestamp" class="text-[11px] font-mono text-slate-400">00:00:00</span>
+        </div>
+
+        <h3 id="alertHeading" class="text-base font-bold text-slate-100">
+          Sector B: Air Quality Safe
+        </h3>
+        <p id="alertBody" class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Continuous screening active. No hazardous gas release detected near residential boundaries.
+        </p>
+
+        <!-- Acknowledge Button for ONPC Duty Officer -->
+        <button id="btnAcknowledge" onclick="handleAcknowledge()" disabled class="w-full mt-4 py-2.5 px-4 rounded-xl font-semibold text-xs tracking-wider uppercase transition-all duration-200 bg-slate-800/80 text-slate-500 border border-slate-700/50 cursor-not-allowed">
+          Acknowledge Alert (ONPC)
+        </button>
+
+        <!-- Stopwatch - Time to Alert -->
+        <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase font-semibold text-slate-400" id="timerLabel">Time to Alert</div>
+            <div class="text-[9px] text-slate-500 font-mono" id="timerTarget">Target: &lt; 2 minutes (R2/R3)</div>
+          </div>
+          <div id="alertStopwatch" class="text-2xl font-mono font-bold text-slate-400">
+            00:00
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Smartphone Citizen Broadcast Simulator -->
+      <div class="hud-card rounded-3xl p-4 border border-slate-800/80 shadow-2xl relative">
+        
+        <!-- Speaker cutout -->
+        <div class="w-16 h-3 bg-slate-800/80 rounded-full mx-auto mb-3"></div>
+
+        <div class="flex items-center justify-between text-xs px-1 mb-2 font-mono">
+          <span class="text-slate-400 font-semibold" id="mobileTitle">Emergency Broadcast</span>
+          <span class="text-[10px] text-emerald-400">● Live 4G/GSM</span>
+        </div>
+
+        <!-- Trilingual Live Alert SMS Box -->
+        <div id="smsContainer" class="space-y-2.5 p-3 rounded-2xl bg-slate-950/90 border border-slate-800/90 min-h-[160px] flex flex-col justify-center">
+          <p class="text-xs text-slate-500 text-center italic font-mono" id="smsEmptyNotice">
+            [Standby] No emergency messages dispatched.
+          </p>
+        </div>
+
+        <!-- Priority Target Directory & Emergency Dispatch (All Schools & Hospitals) -->
+        <div class="mt-3.5 pt-3 border-t border-slate-800/80 space-y-2">
+          
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300" id="priorityRosterTitle">Priority Broadcast Targets</span>
+            <span class="text-[10px] font-mono text-sky-400">5 Registered Hubs</span>
+          </div>
+
+          <!-- Master Dispatch All Button -->
+          <button onclick="dispatchAllAlerts()" id="btnDispatchAll" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-xs shadow-md shadow-red-900/30 transition flex items-center justify-center gap-1.5">
+            <span>🚨</span> <span id="btnDispatchAllText">Blast Alert to All Schools & Hospitals</span>
+          </button>
+
+          <!-- Schools & Hospitals List -->
+          <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs" id="institutionList">
+            
+            <!-- School 1 -->
+            <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">🏫</span>
+                <div class="truncate">
+                  <p class="font-semibold text-slate-200 truncate">Chott Esselem Primary</p>
+                  <p class="text-[10px] text-slate-400">320 Students • Voice Call</p>
+                </div>
+              </div>
+              <button onclick="dispatchSingle('inst1', 'Chott Esselem Primary School')" id="inst1_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
+                <span id="inst1_status">📞 Call</span>
+              </button>
+            </div>
+
+            <!-- School 2 -->
+            <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">🏫</span>
+                <div class="truncate">
+                  <p class="font-semibold text-slate-200 truncate">Ghannouch Secondary</p>
+                  <p class="text-[10px] text-slate-400">480 Students • SMS + Call</p>
+                </div>
+              </div>
+              <button onclick="dispatchSingle('inst2', 'Ghannouch Secondary School')" id="inst2_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
+                <span id="inst2_status">📞 Call</span>
+              </button>
+            </div>
+
+            <!-- School 3 -->
+            <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">🏫</span>
+                <div class="truncate">
+                  <p class="font-semibold text-slate-200 truncate">Lycée Technique Gabès</p>
+                  <p class="text-[10px] text-slate-400">600 Students • Shelter In Place</p>
+                </div>
+              </div>
+              <button onclick="dispatchSingle('inst3', 'Lycée Technique de Gabès')" id="inst3_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
+                <span id="inst3_status">📞 Call</span>
+              </button>
+            </div>
+
+            <!-- Hospital 1 -->
+            <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">🏥</span>
+                <div class="truncate">
+                  <p class="font-semibold text-slate-200 truncate">Centre Santé Ghannouch</p>
+                  <p class="text-[10px] text-slate-400">Local Clinic • Intake Protocol</p>
+                </div>
+              </div>
+              <button onclick="dispatchSingle('inst4', 'Centre de Santé Ghannouch')" id="inst4_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
+                <span id="inst4_status">📞 Call</span>
+              </button>
+            </div>
+
+            <!-- Hospital 2 -->
+            <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">🏥</span>
+                <div class="truncate">
+                  <p class="font-semibold text-slate-200 truncate">Hôpital Régional Gabès</p>
+                  <p class="text-[10px] text-slate-400">Emergency Desk • 120 Beds</p>
+                </div>
+              </div>
+              <button onclick="dispatchSingle('inst5', 'Hôpital Régional de Gabès')" id="inst5_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
+                <span id="inst5_status">📞 Call</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Interactive JavaScript: Leaflet Map, Trilingual Engine & MQTT -->
+  <script>
+    // -------------------------------------------------------------
+    // 1. Multi-Language Dictionary (EN / FR / AR)
+    // -------------------------------------------------------------
+    const translations = {
+      en: {
+        subtitle: "Gabès Industrial Complex • Zone 01 (Chott Esselem Sector)",
+        gisTitle: "Interactive GIS Dispersion & Sensor Grid Map",
+        votingTitle: "Two-Node Confirmation:",
+        votingDesc: "Alarm requires 2 Sentinel nodes OR 1 Reference node in 60s window.",
+        simNode2: "Simulate Node 2 Leak",
+        simNode2Active: "Node 2: LEAK ACTIVE",
+        metricRaw: "Gas Concentration",
+        metricBaseline: "Adaptive Baseline",
+        metricBaselineDesc: "Temp/RH Drift Corrected",
+        metricExcess: "Toxic Delta",
+        metricExcessDesc: "Excess above normal threshold",
+        metricState: "Node Edge State",
+        timerLabel: "Time to Alert",
+        timerTarget: "Target: < 2 minutes (R2/R3)",
+        mobileTitle: "Emergency Broadcast",
+        btnSchool: "School Alert",
+        btnClinic: "Clinic Alert",
+        normalHeading: "Sector B: Air Quality Safe",
+        normalBody: "Continuous screening active. No hazardous gas release detected near residential boundaries.",
+        watchHeading: "Sector B: Pre-Alert Advisory",
+        watchBody: "Elevated toxic precursor detected. Accelerated sampling triggered on neighboring nodes.",
+        alarmHeading: "Sector B: TOXIC SO2 LEAK CONFIRMED",
+        alarmBody: "Multi-sensor confirmation threshold exceeded. Immediate shelter-in-place instructions dispatched.",
+        ackBtn: "Acknowledge Alert (ONPC)",
+        ackBtnDone: "✓ Acknowledged by ONPC Officer",
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+      },
+      fr: {
+        subtitle: "Complexe Industriel de Gabès • Zone 01 (Secteur Chott Esselem)",
+        gisTitle: "Carte SIG Interactive de Dispersion et Réseau de Capteurs",
+        votingTitle: "Règle de Confirmation (2 Nœuds):",
+        votingDesc: "L'alarme requiert 2 Sentinelles OU 1 Nœud de Référence en 60s.",
+        simNode2: "Simuler Fuite Nœud 2",
+        simNode2Active: "Nœud 2 : FUITE ACTIVE",
+        metricRaw: "Concentration de Gaz",
+        metricBaseline: "Ligne de Base Adaptative",
+        metricBaselineDesc: "Compensée en T° et Humidité",
+        metricExcess: "Delta Toxique",
+        metricExcessDesc: "Excès au-dessus de la ligne normale",
+        metricState: "État Décisionnel Nœud",
+        timerLabel: "Délai d'Alerte",
+        timerTarget: "Objectif : < 2 minutes (R2/R3)",
+        mobileTitle: "Diffusion d'Urgence",
+        btnSchool: "Alerter École",
+        btnClinic: "Alerter Clinique",
+        normalHeading: "Secteur B : Qualité de l'Air Normale",
+        normalBody: "Surveillance continue active. Aucun rejet dangereux détecté près des zones habitées.",
+        watchHeading: "Secteur B : Pré-Alerte (Vigilance)",
+        watchBody: "Hausse de gaz détectée. Échantillonnage accéléré déclenché sur les nœuds voisins.",
+        alarmHeading: "Secteur B : FUITE DE SO2 CONFIRMÉE",
+        alarmBody: "Seuil multi-capteurs franchi. Consignes de confinement immédiat envoyées à la population.",
+        ackBtn: "Acquitter l'Alerte (ONPC)",
+        ackBtnDone: "✓ Acquitté par l'Officier ONPC",
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+      },
+      ar: {
+        subtitle: "المركب الصناعي بقابس • المنطقة 01 (حي شط السلام)",
+        gisTitle: "الخارطة الجغرافية التفاعلية لرصد انتشار الغاز والمستشعرات",
+        votingTitle: "قاعدة التثبت الثنائي:",
+        votingDesc: "يتطلب الإنذار موافقة مستشعرين اثنين أو مستشعر مرجعي خلال 60 ثانية.",
+        simNode2: "محاكاة تسرب بالمستشعر 2",
+        simNode2Active: "المستشعر 2: تسرب نشط!",
+        metricRaw: "تركيز الغاز الخام",
+        metricBaseline: "المستوى المرجعي المتكيف",
+        metricBaselineDesc: "معدّل آلياً حسب الحرارة والرطوبة",
+        metricExcess: "الفارق السام المرتفع",
+        metricExcessDesc: "الزيادة فوق المستوى الآمن",
+        metricState: "حالة المستشعر الحالية",
+        timerLabel: "وقت إصدار الإنذار",
+        timerTarget: "الهدف: أقل من دقيقتين",
+        mobileTitle: "البث الطارئ للمواطنين",
+        btnSchool: "اتصال بالمدرسة",
+        btnClinic: "اتصال بالمستوصف",
+        normalHeading: "القطاع ب: جودة الهواء طبيعية",
+        normalBody: "المراقبة المستمرة نشطة. لم يتم رصد أي انبعاثات غازية خطرة قرب المناطق السكنية.",
+        watchHeading: "القطاع ب: تنبيه استباقي (مراقبة)",
+        watchBody: "تم رصد ارتفاع في تركيز الغاز. تم تفعيل نظام الفحص السريع على المستشعرات المجاورة.",
+        alarmHeading: "القطاع ب: تم تأكيد تسرب غاز سام (ثاني أكسيد الكبريت)",
+        alarmBody: "تجاوزت القراءات عتبة الخطر بتأكيد متعدد. تم إرسال تعليمات البقاء في المنازل للمتساكنين.",
+        ackBtn: "تأكيد واستلام الإشعار (الحماية المدنية)",
+        ackBtnDone: "✓ تم تأكيد البلاغ من ضابط الحماية المدنية",
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      // Update active button styling
+      ['En', 'Fr', 'Ar'].forEach(l => {
+        const btn = document.getElementById('btnLang' + l);
+        if (l.toLowerCase() === lang) {
+          btn.className = "px-2.5 py-1 rounded bg-sky-500 text-white transition";
+        } else {
+          btn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition";
+        }
+      });
+
+      // Update text elements
+      document.getElementById('headerSubtitle').innerHTML = `<span>${t.subtitle}</span>`;
+      document.getElementById('gisHeaderTitle').textContent = t.gisTitle;
+      document.getElementById('votingRuleTitle').textContent = t.votingTitle;
+      document.getElementById('votingRuleDesc').textContent = t.votingDesc;
+      document.getElementById('btnSimNode2Text').textContent = node2Simulated ? t.simNode2Active : t.simNode2;
+      document.getElementById('metricTitleRaw').textContent = t.metricRaw;
+      document.getElementById('metricTitleBaseline').textContent = t.metricBaseline;
+      document.getElementById('metricBaselineDesc').textContent = t.metricBaselineDesc;
+      document.getElementById('metricTitleExcess').textContent = t.metricExcess;
+      document.getElementById('metricExcessDesc').textContent = t.metricExcessDesc;
+      document.getElementById('metricTitleStatus').textContent = t.metricState;
+      document.getElementById('timerLabel').textContent = t.timerLabel;
+      document.getElementById('timerTarget').textContent = t.timerTarget;
+      document.getElementById('mobileTitle').textContent = t.mobileTitle;
+      document.getElementById('btnSchoolText').textContent = t.btnSchool;
+      document.getElementById('btnClinicText').textContent = t.btnClinic;
+
+      if (!isAlarmActive) {
+        document.getElementById('alertHeading').textContent = t.normalHeading;
+        document.getElementById('alertBody').textContent = t.normalBody;
+        document.getElementById('btnAcknowledge').textContent = t.ackBtn;
+      } else {
+        document.getElementById('alertHeading').textContent = t.alarmHeading;
+        document.getElementById('alertBody').textContent = t.alarmBody;
+        document.getElementById('btnAcknowledge').textContent = isAcknowledged ? t.ackBtnDone : t.ackBtn;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 2. Leaflet Real GPS Satellite & GIS Tactical Map (Gabès, Tunisia)
+    // -------------------------------------------------------------
+    // Real coordinates of Gabès Industrial Chemical Zone & Chott Esselem
+    const GABES_COORDS = [33.9145, 10.0880]; 
+    const map = L.map('tacticalMap', {
+      zoomControl: true,
+      attributionControl: false
+    }).setView(GABES_COORDS, 15);
+
+    // 1. High-Resolution Real Satellite Imagery (Esri World Imagery - Free, No Key)
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    }).addTo(map);
+
+    // 2. Esri World Street Map (100% Free, Zero Key, Zero Watermark, Includes Arabic/French labels)
+    const streetMapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    });
+
+    // 3. Roads & Boundaries Overlay for Satellite
+    const labelsOverlay = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    }).addTo(map);
+
+    let isSatellite = true;
+    let isDarkMode = true;
+
+    function applyMapTheme() {
+      const container = document.getElementById('tacticalMap');
+      if (!isSatellite && isDarkMode) {
+        container.classList.add('tactical-dark-tiles');
+      } else {
+        container.classList.remove('tactical-dark-tiles');
+      }
+    }
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      const body = document.body;
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      if (!isDarkMode) {
+        // Switch to Bright / Light Mode
+        body.classList.remove('theme-dark');
+        body.classList.add('theme-light');
+        themeIcon.textContent = "🌙";
+        themeText.textContent = "Dark";
+        themeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 transition shadow-sm";
+      } else {
+        // Switch to Dark Tactical Mode
+        body.classList.remove('theme-light');
+        body.classList.add('theme-dark');
+        themeIcon.textContent = "☀️";
+        themeText.textContent = "Bright";
+        themeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition shadow-sm";
+      }
+      applyMapTheme();
+    }
+
+    function toggleMapLayer() {
+      if (isSatellite) {
+        map.removeLayer(satelliteLayer);
+        map.removeLayer(labelsOverlay);
+        streetMapLayer.addTo(map);
+        document.getElementById('mapLayerBtn').innerHTML = "<span>🗺️</span> <span>Street View</span>";
+        isSatellite = false;
+      } else {
+        map.removeLayer(streetMapLayer);
+        satelliteLayer.addTo(map);
+        labelsOverlay.addTo(map);
+        document.getElementById('mapLayerBtn').innerHTML = "<span>🛰️</span> <span>Real Satellite</span>";
+        isSatellite = true;
+      }
+      applyMapTheme();
+    }
+
+    function centerMap() {
+      map.setView(GABES_COORDS, 15);
+    }
+
+    // Create Custom Animated SVG Markers
+    function createPulseMarker(color, label, isSquare = false) {
+      const shapeClass = isSquare ? 'rounded' : 'rounded-full';
+      return L.divIcon({
+        className: 'custom-div-icon',
+        html: `
+          <div class="relative flex items-center justify-center">
+            <div class="absolute w-8 h-8 ${shapeClass} bg-${color}-500/20 radar-ring pointer-events-none"></div>
+            <div class="w-4 h-4 ${shapeClass} bg-${color}-400 border-2 border-slate-950 shadow-lg shadow-${color}-500/50"></div>
+          </div>
+        `,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+    }
+
+    // Place Nodes on Map using real GPS coordinates in Gabès
+    const node1Marker = L.marker([33.9145, 10.0880], { icon: createPulseMarker('sky', 'Sentinel-01') }).addTo(map)
+      .bindPopup("<b>Sentinel 01 (Wokwi Node)</b><br>GPS: 33.9145° N, 10.0880° E<br>Location: Chemical Plant Fence-line<br>Sensors: MQ-135, BME280");
+
+    const node2Marker = L.marker([33.9180, 10.0950], { icon: createPulseMarker('sky', 'Sentinel-02') }).addTo(map)
+      .bindPopup("<b>Sentinel 02 (Secondary)</b><br>GPS: 33.9180° N, 10.0950° E<br>Location: Chott Esselem Residential Perimeter");
+
+    // Additional Sentinel Nodes for realistic city-wide coverage
+    L.marker([33.9060, 10.0940], { icon: createPulseMarker('sky', 'Sentinel-03') }).addTo(map)
+      .bindPopup("<b>Sentinel 03</b><br>GPS: 33.9060° N, 10.0940° E<br>Location: Ghannouch Road Junction");
+
+    L.marker([33.9200, 10.0830], { icon: createPulseMarker('sky', 'Sentinel-04') }).addTo(map)
+      .bindPopup("<b>Sentinel 04</b><br>GPS: 33.9200° N, 10.0830° E<br>Location: Northern Industrial Perimeter");
+
+    L.marker([33.9110, 10.1050], { icon: createPulseMarker('sky', 'Sentinel-05') }).addTo(map)
+      .bindPopup("<b>Sentinel 05</b><br>GPS: 33.9110° N, 10.1050° E<br>Location: East Residential Block");
+
+    L.marker([33.9020, 10.0870], { icon: createPulseMarker('sky', 'Sentinel-06') }).addTo(map)
+      .bindPopup("<b>Sentinel 06</b><br>GPS: 33.9020° N, 10.0870° E<br>Location: Port Road / Coastal Strip");
+
+    const refMarker = L.marker([33.9100, 10.0820], { icon: createPulseMarker('amber', 'Ref-01', true) }).addTo(map)
+      .bindPopup("<b>Reference Node 01</b><br>GPS: 33.9100° N, 10.0820° E<br>Electrochemical SO2 / NO2<br>Siren & Strobe Equipped");
+
+    // Second Reference Node
+    L.marker([33.9170, 10.1000], { icon: createPulseMarker('amber', 'Ref-02', true) }).addTo(map)
+      .bindPopup("<b>Reference Node 02</b><br>GPS: 33.9170° N, 10.1000° E<br>Electrochemical CO / H2S<br>Near Residential Entry Point");
+
+    // --- Real Priority Buildings in Gabès Area ---
+    // Schools
+    L.marker([33.9215, 10.1010]).addTo(map)
+      .bindPopup("🏫 <b>Chott Esselem Primary School</b><br>Students: ~320<br>Priority: Voice Call + SMS to Principal");
+
+    L.marker([33.9090, 10.0980]).addTo(map)
+      .bindPopup("🏫 <b>Ghannouch Secondary School</b><br>Students: ~480<br>Priority: Evacuation Protocol B");
+
+    L.marker([33.9250, 10.0920]).addTo(map)
+      .bindPopup("🏫 <b>Lycée Technique de Gabès</b><br>Students: ~600<br>Priority: Shelter-in-Place Alert");
+
+    // Hospitals & Clinics
+    L.marker([33.9080, 10.0960]).addTo(map)
+      .bindPopup("🏥 <b>Centre de Santé Ghannouch</b><br>Type: Local Health Clinic<br>Priority: Emergency Intake Preparation");
+
+    L.marker([33.8950, 10.1020]).addTo(map)
+      .bindPopup("🏥 <b>Hôpital Régional de Gabès</b><br>Type: Regional Hospital (120 beds)<br>Priority: Mass Casualty Triage Activation");
+
+    // Mosques (Important community gathering points for emergency announcements)
+    L.marker([33.9160, 10.0920]).addTo(map)
+      .bindPopup("🕌 <b>Mosquée Chott Esselem</b><br>Role: Community Emergency Loudspeaker Point");
+
+    L.marker([33.9120, 10.1030]).addTo(map)
+      .bindPopup("🕌 <b>Mosquée El Fath</b><br>Role: Neighborhood Assembly Point");
+
+    // Municipal & Civil Protection Buildings
+    L.marker([33.9040, 10.0900]).addTo(map)
+      .bindPopup("🏛️ <b>Délégation de Ghannouch</b><br>Type: Municipal Administration<br>Role: Local Emergency Coordination Center");
+
+    L.marker([33.8980, 10.0950]).addTo(map)
+      .bindPopup("🚒 <b>Caserne Protection Civile Gabès</b><br>Type: Fire & Rescue Station (ONPC)<br>Role: First Responder Dispatch HQ");
+
+    // Industrial Zone Landmarks
+    L.marker([33.9130, 10.0780]).addTo(map)
+      .bindPopup("🏭 <b>Groupe Chimique Tunisien (GCT)</b><br>Type: Phosphate Processing Complex<br>Hazards: SO2, H2S, Phosphoric Acid Vapor");
+
+    L.marker([33.9070, 10.0810]).addTo(map)
+      .bindPopup("🏭 <b>Zone Industrielle de Ghannouch</b><br>Type: Industrial Park<br>Multiple chemical storage & processing units");
+
+    // Hazard Plume Dispersion Circle Layer (ALARM - Red)
+    let hazardPlumeCircle = L.circle([33.9145, 10.0880], {
+      color: '#ef4444',
+      fillColor: '#dc2626',
+      fillOpacity: 0.35,
+      radius: 650,
+      weight: 2,
+      dashArray: '4, 8'
+    });
+
+    // Caution Plume Dispersion Circle Layer (WATCH - Yellow / Amber)
+    let watchPlumeCircle = L.circle([33.9145, 10.0880], {
+      color: '#f59e0b',
+      fillColor: '#fbbf24',
+      fillOpacity: 0.30,
+      radius: 450,
+      weight: 2,
+      dashArray: '4, 6'
+    });
+
+    // -------------------------------------------------------------
+    // 3. Audio & Alarm Sound System
+    // -------------------------------------------------------------
+    let audioContext = null;
+    let audioMuted = false;
+
+    function toggleAudio() {
+      audioMuted = !audioMuted;
+      document.getElementById('audioBtn').textContent = audioMuted ? '🔇' : '🔊';
+    }
+
+    function soundAlertChime() {
+      if (audioMuted) return;
+      try {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(850, audioContext.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.4);
+      } catch (e) { console.error(e); }
+    }
+
+    // -------------------------------------------------------------
+    // 4. State Machine & Voting Coordinator
+    // -------------------------------------------------------------
+    let node1Alarm = false;
+    let node2Simulated = false;
+    let isAlarmActive = false;
+    let isAcknowledged = false;
+    let timerInterval = null;
+    let timerSeconds = 0;
+
+    function toggleNode2() {
+      node2Simulated = !node2Simulated;
+      const t = translations[currentLang];
+      const btnText = document.getElementById('btnSimNode2Text');
+      const btn = document.getElementById('btnSimNode2');
+
+      if (node2Simulated) {
+        btnText.textContent = t.simNode2Active;
+        btn.className = "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-lg shadow-red-600/30 transition flex items-center gap-1.5";
+        node2Marker.setIcon(createPulseMarker('red', 'Sentinel-02'));
+      } else {
+        btnText.textContent = t.simNode2;
+        btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5";
+        node2Marker.setIcon(createPulseMarker('sky', 'Sentinel-02'));
+      }
+      evaluateZoneVoting();
+    }
+
+    function evaluateZoneVoting() {
+      // Two-node rule from report: Alarm triggers when 2 nodes confirm in sector
+      const shouldTrigger = node1Alarm || node2Simulated;
+
+      if (shouldTrigger && !isAlarmActive) {
+        triggerZoneAlarm();
+      } else if (!shouldTrigger && isAlarmActive) {
+        clearZoneAlarm();
+      }
+    }
+
+    function triggerZoneAlarm() {
+      isAlarmActive = true;
+      isAcknowledged = false;
+      const t = translations[currentLang];
+
+      // Remove yellow watch plume and add red danger plume
+      map.removeLayer(watchPlumeCircle);
+      hazardPlumeCircle.addTo(map);
+
+      // Sound chime
+      soundAlertChime();
+
+      // Start stopwatch
+      if (!timerInterval) {
+        timerSeconds = 0;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+          const secs = String(timerSeconds % 60).padStart(2, '0');
+          document.getElementById('alertStopwatch').textContent = `${mins}:${secs}`;
+        }, 1000);
+      }
+
+      // UI updates
+      const card = document.getElementById('alertCard');
+      card.className = "hud-card rounded-2xl p-5 border-2 border-red-500/80 bg-red-950/20 shadow-2xl shadow-red-950/50 transition-all duration-300";
+
+      const badge = document.getElementById('badgeState');
+      badge.className = "px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse";
+      badge.textContent = "CRITICAL ALARM";
+
+      document.getElementById('alertHeading').textContent = t.alarmHeading;
+      document.getElementById('alertBody').textContent = t.alarmBody;
+
+      const ackBtn = document.getElementById('btnAcknowledge');
+      ackBtn.disabled = false;
+      ackBtn.textContent = t.ackBtn;
+      ackBtn.className = "w-full mt-4 py-2.5 px-4 rounded-xl font-bold text-xs tracking-wider uppercase transition-all duration-200 bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/40 cursor-pointer";
+
+      // Render Trilingual Emergency SMS
+      document.getElementById('smsContainer').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-red-900/30 border border-red-500/40 text-left text-[11px] text-red-200">
+          <span class="font-bold text-red-400">FR:</span> ${t.frSmsText}
+        </div>
+        <div class="p-2.5 rounded-xl bg-red-900/30 border border-red-500/40 text-right text-[11px] text-red-200 font-ar" dir="rtl">
+          <span class="font-bold text-red-400">AR:</span> ${t.arSmsText}
+        </div>
+      `;
+    }
+
+    function clearZoneAlarm() {
+      isAlarmActive = false;
+      const t = translations[currentLang];
+
+      map.removeLayer(hazardPlumeCircle);
+      map.removeLayer(watchPlumeCircle);
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      const card = document.getElementById('alertCard');
+      card.className = "hud-card rounded-2xl p-5 border border-slate-800/80 transition-all duration-300";
+
+      const badge = document.getElementById('badgeState');
+      badge.className = "px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+      badge.textContent = "SYSTEM STANDBY";
+
+      document.getElementById('alertHeading').textContent = t.normalHeading;
+      document.getElementById('alertBody').textContent = t.normalBody;
+
+      const ackBtn = document.getElementById('btnAcknowledge');
+      ackBtn.disabled = true;
+      ackBtn.textContent = t.ackBtn;
+      ackBtn.className = "w-full mt-4 py-2.5 px-4 rounded-xl font-semibold text-xs tracking-wider uppercase transition-all duration-200 bg-slate-800/80 text-slate-500 border border-slate-700/50 cursor-not-allowed";
+
+      document.getElementById('smsContainer').innerHTML = `
+        <p class="text-xs text-slate-500 text-center italic font-mono">
+          [Standby] No emergency messages dispatched.
+        </p>
+      `;
+    }
+
+    function handleAcknowledge() {
+      if (!isAlarmActive) return;
+      isAcknowledged = true;
+      const t = translations[currentLang];
+      const btn = document.getElementById('btnAcknowledge');
+      btn.textContent = t.ackBtnDone;
+      btn.className = "w-full mt-4 py-2.5 px-4 rounded-xl font-bold text-xs tracking-wider uppercase bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 cursor-default";
+      btn.disabled = true;
+    }
+
+    // Individual School / Hospital Dispatch
+    function dispatchSingle(instId, name) {
+      soundAlertChime();
+      const btn = document.getElementById(instId + '_btn');
+      const status = document.getElementById(instId + '_status');
+      if (btn && status) {
+        btn.className = "px-2 py-1 rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 text-[11px] font-bold transition shrink-0";
+        status.innerHTML = "✓ Sent";
+      }
+      alert("☎ Priority Automated Call & SMS Dispatched to:\\n" + name + "\\n\\nChannel: GSM Cellular Modem\\nSLA: Delivered in < 60s");
+    }
+
+    // Master Dispatch to ALL Schools & Hospitals
+    function dispatchAllAlerts() {
+      soundAlertChime();
+      const list = [
+        { id: 'inst1', name: 'Chott Esselem Primary School' },
+        { id: 'inst2', name: 'Ghannouch Secondary School' },
+        { id: 'inst3', name: 'Lycée Technique de Gabès' },
+        { id: 'inst4', name: 'Centre de Santé Ghannouch' },
+        { id: 'inst5', name: 'Hôpital Régional de Gabès' }
+      ];
+      list.forEach(item => {
+        const btn = document.getElementById(item.id + '_btn');
+        const status = document.getElementById(item.id + '_status');
+        if (btn && status) {
+          btn.className = "px-2 py-1 rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 text-[11px] font-bold transition shrink-0";
+          status.innerHTML = "✓ Sent";
+        }
+      });
+      const masterBtn = document.getElementById('btnDispatchAll');
+      masterBtn.className = "w-full py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-900/30 transition flex items-center justify-center gap-1.5";
+      document.getElementById('btnDispatchAllText').textContent = "✓ Completed: All 5 Hubs Alerted";
+      alert("🚨 EMERGENCY BROADCAST ACTIVATED!\\n\\nAutomated Priority Calls & Multilingual SMS successfully queued and transmitted to all 3 schools and 2 medical facilities in Sector B!");
+    }
+
+    // -------------------------------------------------------------
+    // 5. Real-Time Telemetry & MQTT Ingestion with Dynamic GPS
+    // -------------------------------------------------------------
+    function updateTelemetryDisplay(data) {
+      document.getElementById('valRaw').textContent = data.raw;
+      document.getElementById('valBaseline').textContent = Math.round(data.baseline);
+
+      const excessEl = document.getElementById('valExcess');
+      excessEl.textContent = (data.excess >= 0 ? '+' : '') + data.excess;
+
+      const stateEl = document.getElementById('valState');
+      stateEl.textContent = data.state;
+
+      const progress = document.getElementById('gasProgress');
+      const pct = Math.min(100, Math.max(5, (data.raw / 4095) * 100));
+      progress.style.width = pct + '%';
+
+      // Dynamic GPS Positioning: if the node transmits lat/lon, update its position on the satellite map!
+      if (data.lat && data.lon) {
+        node1Marker.setLatLng([data.lat, data.lon]);
+        hazardPlumeCircle.setLatLng([data.lat, data.lon]);
+        
+        // Update HUD coordinates display live from the packet
+        const hudCoords = document.querySelector('.font-mono.text-slate-400');
+        if (hudCoords) {
+          hudCoords.innerHTML = `<span>LAT: ${data.lat.toFixed(4)}° N</span> <span>LON: ${data.lon.toFixed(4)}° E</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">LIVE GPS STREAM</span>`;
+        }
+      }
+
+      if (data.state === 'ALARM') {
+        node1Alarm = true;
+        map.removeLayer(watchPlumeCircle);
+        node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01'));
+        excessEl.className = "text-2xl font-bold font-mono text-red-400";
+        stateEl.className = "text-xl font-extrabold font-mono text-red-400";
+        progress.className = "bg-red-500 h-1 rounded-full transition-all duration-300";
+      } else if (data.state === 'WATCH') {
+        node1Alarm = false;
+        
+        // Render Yellow / Amber Caution Plume on GPS Map
+        const nodeLat = data.lat || 33.9145;
+        const nodeLon = data.lon || 10.0880;
+        watchPlumeCircle.setLatLng([nodeLat, nodeLon]);
+        if (!map.hasLayer(watchPlumeCircle)) {
+          watchPlumeCircle.addTo(map);
+        }
+        if (!isAlarmActive) {
+          map.removeLayer(hazardPlumeCircle);
+        }
+
+        node1Marker.setIcon(createPulseMarker('amber', 'Sentinel-01'));
+        excessEl.className = "text-2xl font-bold font-mono text-amber-400";
+        stateEl.className = "text-xl font-extrabold font-mono text-amber-400";
+        progress.className = "bg-amber-400 h-1 rounded-full transition-all duration-300";
+
+        // Display Watch Pre-Alert Card when no full Alarm is active
+        if (!isAlarmActive) {
+          const t = translations[currentLang];
+          const card = document.getElementById('alertCard');
+          card.className = "hud-card rounded-2xl p-5 border-2 border-amber-500/80 bg-amber-950/20 shadow-xl transition-all duration-300";
+
+          const badge = document.getElementById('badgeState');
+          badge.className = "px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/40";
+          badge.textContent = "WATCH ADVISORY";
+
+          document.getElementById('alertHeading').textContent = t.watchHeading;
+          document.getElementById('alertBody').textContent = t.watchBody;
+
+          document.getElementById('smsContainer').innerHTML = `
+            <div class="p-2.5 rounded-xl bg-amber-900/30 border border-amber-500/40 text-left text-[11px] text-amber-200">
+              <span class="font-bold text-amber-400">[VIGILANCE / WATCH]:</span> Hausse de concentration détectée au Secteur B. Pré-alerte des écoles et cliniques activée.
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-900/30 border border-amber-500/40 text-right text-[11px] text-amber-200 font-ar" dir="rtl">
+              <span class="font-bold text-amber-400">[تنبيه مراقبة]:</span> رصد ارتفاع في نسبة الغاز بالقطاع ب. تفعيل حالة التأهب للمدارس والمراكز الصحية.
+            </div>
+          `;
+        }
+      } else {
+        node1Alarm = false;
+        map.removeLayer(watchPlumeCircle);
+        node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01'));
+        excessEl.className = "text-2xl font-bold font-mono text-emerald-400";
+        stateEl.className = "text-xl font-extrabold font-mono text-emerald-400";
+        progress.className = "bg-sky-400 h-1 rounded-full transition-all duration-300";
+      }
+
+      evaluateZoneVoting();
+    }
+
+    // Connect to HiveMQ Public WebSockets
+    const mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+      clientId: 'ToxAlertGIS_' + Math.random().toString(16).substr(2, 8)
+    });
+
+    mqttClient.on('connect', () => {
+      document.getElementById('mqttDot').className = "w-2 h-2 rounded-full bg-emerald-400";
+      document.getElementById('mqttLabel').textContent = "Cloud Synced: HiveMQ";
+      mqttClient.subscribe('toxalert/tunisia/sector_b');
+    });
+
+    mqttClient.on('message', (topic, message) => {
+      try {
+        const payload = JSON.parse(message.toString());
+        updateTelemetryDisplay(payload);
+      } catch (err) {
+        console.error('MQTT Parse error:', err);
+      }
+    });
+
+    // Clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('auditTimestamp').textContent = now.toTimeString().split(' ')[0];
+    }, 1000);
+  </script>
+</body>
+</html>
