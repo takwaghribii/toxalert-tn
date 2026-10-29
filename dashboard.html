@@ -1060,9 +1060,121 @@
     }
 
     // -------------------------------------------------------------
-    // 5. Real-Time Telemetry & MQTT Ingestion with Dynamic GPS
+    // 5. Node Health Monitor — Heartbeat Watchdog
+    // -------------------------------------------------------------
+    // Each node is expected to transmit every ~2.5s (NORMAL) or ~0.8s (ALARM).
+    // If a node goes silent for more than 15 seconds, it's flagged as offline.
+    const nodeRegistry = {
+      'SENTINEL_01': { marker: null, lastSeen: null, online: true },
+      'SENTINEL_02': { marker: null, lastSeen: null, online: true },
+      'REFERENCE_01': { marker: null, lastSeen: null, online: true }
+    };
+    nodeRegistry['SENTINEL_01'].marker = node1Marker;
+    nodeRegistry['SENTINEL_02'].marker = node2Marker;
+    nodeRegistry['REFERENCE_01'].marker = refMarker;
+
+    const NODE_TIMEOUT_MS = 15000;
+
+    // Watchdog: runs every 5s, checks all known nodes
+    setInterval(() => {
+      const now = Date.now();
+      Object.entries(nodeRegistry).forEach(([id, rec]) => {
+        if (rec.lastSeen === null) return; // never heard from — don't flag yet
+        const silent = now - rec.lastSeen;
+        if (silent > NODE_TIMEOUT_MS && rec.online) {
+          rec.online = false;
+          showNodeCrashBanner(id, silent);
+          if (rec.marker) rec.marker.setIcon(createOfflineMarker(id));
+        } else if (silent <= NODE_TIMEOUT_MS && !rec.online) {
+          rec.online = true;
+          hideNodeCrashBanner(id);
+          if (rec.marker) rec.marker.setIcon(createPulseMarker('sky', id));
+        }
+      });
+    }, 5000);
+
+    function createOfflineMarker(label) {
+      return L.divIcon({
+        className: 'custom-div-icon',
+        html: `
+          <div class="relative flex items-center justify-center">
+            <div class="w-5 h-5 rounded-full bg-gray-700 border-2 border-red-500 shadow-lg flex items-center justify-center">
+              <span style="color:#ef4444;font-size:9px;font-weight:900;line-height:1">✕</span>
+            </div>
+          </div>
+        `,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+    }
+
+    // Crash banners container — inserted above the map card
+    const crashBanners = {};
+
+    function showNodeCrashBanner(nodeId, silentMs) {
+      if (crashBanners[nodeId]) return;
+      const banner = document.createElement('div');
+      banner.id = 'crash_' + nodeId;
+      banner.className = 'crash-banner';
+      banner.style.cssText = `
+        position:fixed; top:64px; right:16px; z-index:9999;
+        background: linear-gradient(135deg, #1c0a0a, #2d1010);
+        border: 1.5px solid #ef4444;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #fca5a5;
+        box-shadow: 0 0 20px rgba(239,68,68,0.35);
+        animation: slideIn 0.3s ease;
+        max-width: 280px;
+        margin-bottom: 8px;
+      `;
+      const secs = Math.round(silentMs / 1000);
+      banner.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">⚠️</span>
+          <div>
+            <div style="color:#f87171;font-weight:700;font-size:12px;">NODE OFFLINE: ${nodeId}</div>
+            <div style="color:#fca5a5;font-size:10px;margin-top:2px;">No heartbeat for ${secs}s — possible crash or power loss</div>
+            <div style="color:#94a3b8;font-size:10px;margin-top:2px;">Map marker grayed. Check hardware.</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(banner);
+      crashBanners[nodeId] = banner;
+      soundAlertChime();
+
+      // Auto-remove after 30s but keep marker gray
+      setTimeout(() => {
+        if (banner.parentNode) banner.parentNode.removeChild(banner);
+        delete crashBanners[nodeId];
+      }, 30000);
+    }
+
+    function hideNodeCrashBanner(nodeId) {
+      const b = crashBanners[nodeId] || document.getElementById('crash_' + nodeId);
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      delete crashBanners[nodeId];
+    }
+
+    // Inject keyframe for banner slide-in
+    const styleEl = document.createElement('style');
+    styleEl.textContent = `@keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }`;
+    document.head.appendChild(styleEl);
+
+    // -------------------------------------------------------------
+    // 6. Real-Time Telemetry & MQTT Ingestion with Dynamic GPS
     // -------------------------------------------------------------
     function updateTelemetryDisplay(data) {
+      // Update heartbeat timestamp for this node
+      if (data.node && nodeRegistry[data.node]) {
+        nodeRegistry[data.node].lastSeen = Date.now();
+        if (!nodeRegistry[data.node].online) {
+          nodeRegistry[data.node].online = true;
+          hideNodeCrashBanner(data.node);
+        }
+      }
       document.getElementById('valRaw').textContent = data.raw;
       document.getElementById('valBaseline').textContent = Math.round(data.baseline);
 

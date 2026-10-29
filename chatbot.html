@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToxAlert TN — Project Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #06090F; color: #e2e8f0; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .chat-bubble-bot {
+      background: rgba(13,19,32,0.9);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 4px 18px 18px 18px;
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-radius: 18px 4px 18px 18px;
+    }
+    .typing-dot { animation: blink 1.2s infinite; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+    #chatMessages { scroll-behavior: smooth; }
+    .voice-pulse { animation: voicePing 1s ease-in-out infinite; }
+    @keyframes voicePing { 0%,100%{transform:scale(1);opacity:0.9} 50%{transform:scale(1.15);opacity:0.6} }
+    .quick-chip {
+      background: rgba(14,165,233,0.1);
+      border: 1px solid rgba(14,165,233,0.25);
+      color: #7dd3fc;
+      transition: all 0.15s;
+    }
+    .quick-chip:hover {
+      background: rgba(14,165,233,0.2);
+      border-color: rgba(14,165,233,0.5);
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/10 border border-sky-500/30 flex items-center justify-center text-lg">🤖</div>
+      <div>
+        <div class="text-sm font-bold text-white flex items-center gap-2">
+          ToxAlert Assistant
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ONLINE</span>
+        </div>
+        <p class="text-[11px] text-slate-400">IEEE TSYP14 NEXUS · Gabès Industrial Safety AI</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="dashboard.html" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+        ← Dashboard
+      </a>
+      <button onclick="clearChat()" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition">
+        Clear
+      </button>
+    </div>
+  </header>
+
+  <!-- Chat Window -->
+  <main class="flex-1 flex flex-col max-w-3xl mx-auto w-full px-4 py-4 gap-4">
+
+    <!-- Messages -->
+    <div id="chatMessages" class="flex-1 space-y-4 overflow-y-auto pb-2 min-h-[50vh] max-h-[60vh]">
+      <!-- Welcome message injected by JS -->
+    </div>
+
+    <!-- Quick Question Chips -->
+    <div id="quickChips" class="flex flex-wrap gap-2">
+      <button onclick="sendQuick('What gases does ToxAlert detect?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">What gases does it detect?</button>
+      <button onclick="sendQuick('How does the alarm system work?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">How does the alarm work?</button>
+      <button onclick="sendQuick('What is the sensor network layout?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">Sensor network layout?</button>
+      <button onclick="sendQuick('What happens if a sensor crashes?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">What if a sensor crashes?</button>
+      <button onclick="sendQuick('Explain the two-node confirmation rule')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">Two-node rule?</button>
+      <button onclick="sendQuick('What is the backup communication if WiFi fails?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">Backup comms?</button>
+      <button onclick="sendQuick('How do I run the Wokwi simulation?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">Run simulation?</button>
+      <button onclick="sendQuick('What is the installation plan for sensors?')" class="quick-chip text-[11px] px-3 py-1.5 rounded-full cursor-pointer">Installation plan?</button>
+    </div>
+
+    <!-- Input Row -->
+    <div class="flex items-end gap-2 bg-slate-900/80 border border-slate-700 rounded-2xl p-2 shadow-xl">
+      <textarea
+        id="userInput"
+        rows="1"
+        placeholder="Ask anything about ToxAlert TN..."
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+        class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 resize-none outline-none px-2 py-1 max-h-32"
+      ></textarea>
+
+      <!-- Voice button -->
+      <button id="voiceBtn" onclick="toggleVoiceInput()" title="Speak your question"
+        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-400 transition shrink-0">
+        🎤
+      </button>
+
+      <!-- Send button -->
+      <button onclick="sendMessage()" id="sendBtn"
+        class="w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-500 flex items-center justify-center text-white transition shrink-0 shadow-md shadow-sky-900/40">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19V5m-7 7l7-7 7 7"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="text-center text-[10px] text-slate-600 font-mono">Voice output uses your device's built-in text-to-speech · EN/FR/AR supported</p>
+  </main>
+
+  <script>
+    // ---------------------------------------------------------------
+    // ToxAlert Knowledge Base
+    // ---------------------------------------------------------------
+    const KB = [
+      {
+        keys: ['what is toxalert', 'about toxalert', 'project', 'explain the project', 'what does it do', 'overview'],
+        answer: `ToxAlert TN is an IoT-based early-warning system built for the Gabès industrial zone in Tunisia.
+
+The Gabès area hosts one of the world's most concentrated phosphate chemical complexes — GCT, SIAPE — releasing toxic gases like SO₂, H₂S, and NO₂ that affect nearby neighborhoods and schools.
+
+ToxAlert deploys a network of ESP32-based sensor nodes that:
+• Continuously measure air quality
+• Detect dangerous concentrations using adaptive thresholds
+• Trigger multi-channel alerts (SMS, voice calls, dashboard alarm, local sirens)
+• Notify schools, hospitals, and civil protection within under 2 minutes
+
+It was built for the IEEE TSYP14 NEXUS student competition.`
+      },
+      {
+        keys: ['gas', 'detect', 'pollutant', 'chemical', 'so2', 'h2s', 'no2', 'toxic'],
+        answer: `ToxAlert monitors several industrial gases common to the Gabès petrochemical complex:
+
+🔴 SO₂ (Sulfur Dioxide) — the primary hazard from phosphate processing. Causes respiratory damage even at low concentrations.
+
+🟠 H₂S (Hydrogen Sulfide) — produced during sulfuric acid manufacturing. Extremely toxic; detectable by smell at low levels, odorless (and more dangerous) at high levels.
+
+🟡 NO₂ (Nitrogen Dioxide) — from chemical reactions in the industrial park.
+
+🔵 General VOCs & particulates — screened by the MQ-135 sensor on Sentinel nodes.
+
+The Reference nodes use electrochemical sensors (more accurate) to validate Sentinel readings before a full alarm is triggered.`
+      },
+      {
+        keys: ['how alarm', 'alarm work', 'trigger', 'alert system', 'threshold', 'detect leak'],
+        answer: `The alarm system works in 3 stages (states):
+
+1. NORMAL 🟢 — Air is safe. Baseline adapts slowly using a weighted moving average so the sensor doesn't drift over time.
+
+2. WATCH 🟡 — Gas reading exceeds 250 units above baseline. A yellow caution zone appears on the map. The dashboard pre-alerts schools and clinics.
+
+3. ALARM 🔴 — Reading exceeds 700 units above baseline, confirmed by either:
+   • 2 Sentinel nodes agreeing within 60 seconds, OR
+   • 1 Reference (electrochemical) node confirming
+
+This "two-node rule" prevents false alarms from a single malfunctioning sensor. Once triggered, the dashboard blasts SMS + voice calls to all registered institutions, sirens activate on the field nodes, and the ONPC operator must acknowledge the alert.
+
+Recovery uses hysteresis — the node must stay below threshold for 3 consecutive readings before downgrading the state, preventing rapid flickering.`
+      },
+      {
+        keys: ['sensor crash', 'node fail', 'node offline', 'crash', 'power loss', 'health check', 'heartbeat'],
+        answer: `If a sensor node crashes or loses power, the dashboard detects it automatically using a heartbeat watchdog.
+
+Here's how it works:
+• Every node publishes data every 2.5 seconds (NORMAL) or 0.8 seconds (ALARM)
+• The dashboard tracks the last time it heard from each node
+• If a node goes silent for more than 15 seconds → it's flagged as OFFLINE
+• A red crash banner appears in the top-right corner with the node's ID and how long it's been silent
+• The node's marker on the map turns gray with a ✕ icon
+
+When the node comes back online, the banner disappears and the marker returns to normal.
+
+In the field, a crashed node would be investigated by the maintenance team. The two-node voting rule also provides redundancy — if one node crashes, the remaining nodes still function.`
+      },
+      {
+        keys: ['two node', 'confirmation', 'voting', 'false alarm', 'redundan'],
+        answer: `The two-node confirmation rule is ToxAlert's protection against false alarms.
+
+A single MQ-135 sensor can give a false reading due to:
+• Temperature or humidity fluctuations
+• Interference from cooking smoke or vehicle exhaust
+• Electronic noise in the ADC
+
+So ToxAlert requires at least one of these before triggering a full alarm:
+✅ Two Sentinel nodes in the same sector both reading ALARM within 60 seconds
+✅ OR one Reference node (electrochemical — much more accurate) confirming the reading
+
+This is called a "voting algorithm" or "consensus trigger." It dramatically reduces false evacuations while keeping response time under 2 minutes.`
+      },
+      {
+        keys: ['backup', 'wifi fail', 'no internet', 'wired', 'gsm', 'lora', 'cellular', 'communication fail'],
+        answer: `If WiFi goes down, ToxAlert has a layered backup communication strategy:
+
+Layer 1 — WiFi (primary): ESP32 connects to local WiFi → MQTT to cloud → dashboard updates in real time.
+
+Layer 2 — GSM/4G Cellular Modem (backup): A SIM800L or SIM7600 module attached to the Reference nodes. If WiFi fails, the node sends an SMS directly to the ONPC duty officer's phone. No internet needed — just a SIM card.
+
+Layer 3 — LoRa Radio (long range): LoRaWAN chips (like SX1276) can transmit sensor data up to 15 km without any infrastructure. The Reference nodes can relay Sentinel readings to a LoRa gateway even if all internet is down.
+
+Layer 4 — Local sirens (last resort): Even if all communications fail, the nodes' physical sirens and LED strobes activate locally. Residents and workers can hear and see the alarm without any network.
+
+This multi-layer design means the system keeps working even during a power cut or network outage — exactly when industrial accidents most commonly occur.`
+      },
+      {
+        keys: ['install', 'placement', 'where', 'location', 'phase', 'deploy', 'plan', 'sensor placement'],
+        answer: `The installation plan for ToxAlert TN is organized in 3 phases:
+
+📍 PHASE 1 — Industrial Perimeter (Highest Priority):
+• 2 Sentinel nodes on the fence-line of GCT/SIAPE chemical plants
+• 1 Reference node inside the industrial gate (electrochemical, highest accuracy)
+• Detects gas at the source before it spreads
+
+📍 PHASE 2 — Residential Buffer Zone:
+• 3 Sentinel nodes along the border between industrial and residential areas
+• Chott Esselem neighborhood, Ghannouch Road junction, northern perimeter
+• Monitors the direction gas travels based on prevailing wind (SE direction)
+
+📍 PHASE 3 — Community Safety Points:
+• 1 Reference node near the schools cluster
+• Sentinel nodes at hospital, mosque (loudspeaker points), and civil protection station
+• Ensures direct protection of the most vulnerable populations
+
+Total network: 6 Sentinel + 2 Reference = 8 nodes covering ~4 km² of the high-risk zone.`
+      },
+      {
+        keys: ['wokwi', 'simulation', 'run', 'simulate', 'test', 'how to run'],
+        answer: `To run the ToxAlert simulation:
+
+🖥️ Sentinel Node (Wokwi):
+1. Go to wokwi.com → New Project → ESP32
+2. Paste the code from firmware/sentinel_node/sentinel_node.ino
+3. In diagram.json, add: Potentiometer (Pin 34), Green LED (Pin 16), Yellow LED (Pin 17), Red LED (Pin 18), Buzzer (Pin 19)
+4. Click Start Simulation
+5. The node connects to HiveMQ via Wokwi-GUEST WiFi and publishes to toxalert/tunisia/sector_b
+
+📊 Dashboard:
+1. Open dashboard.html in your browser
+2. It automatically subscribes to the same MQTT topic
+3. Move the potentiometer in Wokwi → the dashboard reacts in real time!
+
+Tip: Turn the potentiometer above halfway to trigger WATCH, all the way up for ALARM. Watch the plume appear on the Gabès map.`
+      },
+      {
+        keys: ['esp32', 'hardware', 'component', 'mq135', 'sensor type', 'firmware'],
+        answer: `ToxAlert hardware breakdown:
+
+Sentinel Node (×6 in the full network):
+• ESP32 DevKit V1 — main microcontroller with WiFi
+• MQ-135 gas sensor — detects SO₂, NH₃, benzene, CO₂
+• 3× LEDs: Green (SAFE), Yellow (WATCH), Red (ALARM)
+• Buzzer: 950 Hz tone on ALARM
+• LiFePO4 battery (3.2V, 94% charge density, very stable)
+• Cost: ~$12 per node
+
+Reference Node (×2 in the full network):
+• ESP32 DevKit V1
+• Electrochemical sensor (SO₂ or CO/H₂S — specific and accurate)
+• OLED SSD1306 128×64 display (shows real-time readings, GPS, status)
+• Red strobe LED (flashing alarm visual)
+• Buzzer: alternating 1200/800 Hz during ALARM
+
+Both node types publish JSON over MQTT:
+{"node":"SENTINEL_01","lat":33.9145,"lon":10.0880,"state":"ALARM","raw":2850,"baseline":500.0,"excess":2350}`
+      },
+      {
+        keys: ['mqtt', 'protocol', 'hivemq', 'broker', 'message', 'topic'],
+        answer: `ToxAlert uses MQTT — a lightweight messaging protocol designed for IoT devices with limited bandwidth.
+
+How it works:
+• Each sensor node is a publisher — it sends data to a topic
+• The dashboard is a subscriber — it listens to that topic
+• The broker (HiveMQ's public cloud server) sits in the middle and routes messages
+
+Topic used: toxalert/tunisia/sector_b
+
+Firmware → broker.hivemq.com : port 1883 (TCP)
+Dashboard → broker.hivemq.com : port 8884 (WebSockets, so browsers can connect)
+
+Why MQTT over HTTP?
+• HTTP requires the device to "ask" for data (polling)
+• MQTT pushes data the moment it's available
+• Uses ~10× less bandwidth
+• Works on 2G/3G connections — critical for the GSM backup layer`
+      },
+      {
+        keys: ['hello', 'hi', 'hey', 'salut', 'bonjour', 'مرحبا', 'السلام'],
+        answer: `Hello! 👋 I'm the ToxAlert TN assistant.
+
+I know everything about this project — the hardware, firmware, dashboard, alarm logic, installation plan, and the competition.
+
+Ask me anything! You can also use the quick-question buttons below, or click the 🎤 button to speak your question.`
+      },
+      {
+        keys: ['thank', 'merci', 'شكرا', 'thanks'],
+        answer: `You're welcome! 😊 Good luck with the TSYP14 NEXUS competition — ToxAlert TN is a strong project. The people of Gabès deserve this protection system.`
+      },
+      {
+        keys: ['competition', 'ieee', 'tsyp', 'nexus', 'judges', 'presentation'],
+        answer: `ToxAlert TN is submitted to IEEE TSYP14 NEXUS — the IEEE Tunisia Section's annual student technology competition.
+
+NEXUS focuses on impactful technology projects that address real engineering and societal problems. ToxAlert addresses:
+• Environmental justice (Gabès is one of Tunisia's most polluted cities)
+• Public health (SO₂ exposure causes chronic respiratory disease in the area)
+• IoT and embedded systems engineering
+• Emergency management and GIS
+
+For the demo, the judges will likely ask:
+• "How do you prevent false alarms?" → Two-node confirmation rule
+• "What if the internet goes down?" → GSM + LoRa backup layers
+• "What's your detection latency?" → Under 2 minutes (R2/R3 standard)
+• "Is this scalable?" → Yes, any ESP32 + MQ-135 node can join the MQTT network`
+      }
+    ];
+
+    // ---------------------------------------------------------------
+    // Chat Engine
+    // ---------------------------------------------------------------
+    let isVoiceListening = false;
+    let recognition = null;
+    let speechSynth = window.speechSynthesis;
+    let isSpeaking = false;
+
+    function findAnswer(query) {
+      const q = query.toLowerCase().trim();
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const entry of KB) {
+        let score = 0;
+        for (const kw of entry.keys) {
+          if (q.includes(kw)) score += kw.split(' ').length;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = entry;
+        }
+      }
+
+      if (bestScore > 0) return bestMatch.answer;
+
+      // Fuzzy fallback
+      if (q.includes('?') || q.length > 10) {
+        return `I'm not sure I have the exact answer for that, but here's what I can help with:
+
+• Hardware specs and sensor types
+• How the alarm and detection logic works
+• The two-node confirmation rule
+• Backup communication layers (GSM, LoRa)
+• Where to install the sensors (deployment phases)
+• How to run the Wokwi simulation
+• MQTT messaging and the dashboard
+
+Try rephrasing your question, or use one of the quick buttons below!`;
+      }
+
+      return `Could you ask that in a different way? I'm trained on the ToxAlert TN project — hardware, firmware, alarms, dashboard, and deployment plan.`;
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById('chatMessages');
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'chat-bubble-user px-4 py-2.5 text-sm text-white max-w-[80%]'
+        : 'chat-bubble-bot px-4 py-3 text-sm text-slate-200 max-w-[85%] leading-relaxed whitespace-pre-wrap';
+
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return bubble;
+    }
+
+    function showTyping() {
+      const container = document.getElementById('chatMessages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-start';
+      wrapper.id = 'typingIndicator';
+      wrapper.innerHTML = `
+        <div class="chat-bubble-bot px-4 py-3 flex items-center gap-1.5">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function speak(text) {
+      if (!speechSynth) return;
+      speechSynth.cancel();
+      const clean = text.replace(/[🔴🟠🟡🔵🟢📍✅🖥️📊]/g, '').replace(/\n+/g, '. ');
+      const utterance = new SpeechSynthesisUtterance(clean.substring(0, 500));
+      utterance.lang = 'en-US';
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      isSpeaking = true;
+      utterance.onend = () => { isSpeaking = false; };
+      speechSynth.speak(utterance);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      input.style.height = 'auto';
+      processUserMessage(text);
+    }
+
+    function sendQuick(text) {
+      processUserMessage(text);
+    }
+
+    function processUserMessage(text) {
+      appendMessage('user', text);
+      showTyping();
+
+      setTimeout(() => {
+        removeTyping();
+        const answer = findAnswer(text);
+        appendMessage('bot', answer);
+        speak(answer);
+      }, 600 + Math.random() * 400);
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+    }
+
+    function clearChat() {
+      document.getElementById('chatMessages').innerHTML = '';
+      showWelcome();
+    }
+
+    function showWelcome() {
+      appendMessage('bot', `Hi! I'm the ToxAlert TN project assistant. 🤖
+
+I know everything about this system — from how the sensors detect SO₂ and H₂S, to how the alarm triggers work, the backup communication layers, where to install the nodes in Gabès, and how to run the Wokwi simulation.
+
+Use the buttons below to ask quick questions, or just type what's on your mind. You can also click 🎤 to speak!`);
+    }
+
+    // ---------------------------------------------------------------
+    // Voice Input (Speech-to-Text)
+    // ---------------------------------------------------------------
+    function toggleVoiceInput() {
+      const btn = document.getElementById('voiceBtn');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        appendMessage('bot', 'Voice input is not supported in this browser. Try Chrome or Edge.');
+        return;
+      }
+
+      if (isVoiceListening) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isVoiceListening = true;
+        btn.innerHTML = '<span class="voice-pulse text-red-400 text-base">🔴</span>';
+        btn.title = 'Listening... click to stop';
+      };
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('userInput').value = transcript;
+        sendMessage();
+      };
+
+      recognition.onerror = () => {
+        isVoiceListening = false;
+        btn.innerHTML = '🎤';
+      };
+
+      recognition.onend = () => {
+        isVoiceListening = false;
+        btn.innerHTML = '🎤';
+        btn.title = 'Speak your question';
+      };
+
+      recognition.start();
+    }
+
+    // Init
+    showWelcome();
+  </script>
+</body>
+</html>
