@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ToxAlert TN — Hardware Components & Cost Breakdown</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 13px;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 4px 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .meta {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 18px 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .text-right { text-align: right; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .font-bold { font-weight: 700; }
+
+    .subtotal-row {
+      background: #e0f2fe !important;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .grand-total-card {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grand-total-card h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .grand-total-card .amount {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .demo-box {
+      border: 1.5px dashed #0284c7;
+      background: #f0f9ff;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 15px;
+    }
+
+    .demo-box h3 {
+      margin: 0 0 6px 0;
+      color: #0284c7;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <span class="badge">IEEE TSYP14 NEXUS · COMPETITION DOCUMENT</span>
+      <h1>ToxAlert TN — Hardware Components & Cost Breakdown</h1>
+      <div class="meta">
+        <strong>Deployment:</strong> Gabès Industrial Chemical Zone & Chott Esselem (Tunisia)<br>
+        <strong>Exchange Rate:</strong> 1 USD ≈ 3.10 TND (Tunisian Dinars)
+      </div>
+    </div>
+    <div class="text-right">
+      <button onclick="window.print()" class="no-print" style="background:#0284c7;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;margin-bottom:6px;">🖨️ Save as PDF</button>
+      <div style="font-size: 11px; color: #64748b;">Coverage Area</div>
+      <div style="font-size: 16px; font-weight: 800; color: #0284c7;">~4.0 km²</div>
+    </div>
+  </div>
+
+  <!-- Sentinel Node Table -->
+  <div class="section-title">1. Sentinel Screening Node (×6 Units Across Perimeter)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 30%;">Component</th>
+        <th style="width: 37%;">Technical Specification</th>
+        <th style="width: 8%;" class="text-right">Qty</th>
+        <th style="width: 10%;" class="text-right">Unit ($)</th>
+        <th style="width: 10%;" class="text-right">Unit (DT)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td class="font-bold">ESP32 DevKit V1</td>
+        <td>Dual-Core 240MHz, 2.4GHz Wi-Fi + BLE, 36 GPIOs</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$4.20</td>
+        <td class="text-right font-mono">13.00 DT</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td class="font-bold">MQ-135 Gas Sensor</td>
+        <td>Semiconductor Air Quality Sensor (SO₂, NH₃, Smoke)</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$2.10</td>
+        <td class="text-right font-mono">6.50 DT</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td class="font-bold">Status LEDs (G, Y, R)</td>
+        <td>5mm High-Efficiency Indicator Diodes + Resistors</td>
+        <td class="text-right font-mono">3</td>
+        <td class="text-right font-mono">$0.30</td>
+        <td class="text-right font-mono">0.90 DT</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td class="font-bold">Active Piezo Buzzer</td>
+        <td>5V 85 dB @ 10cm, 950 Hz Acoustic Warning Transducer</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$0.60</td>
+        <td class="text-right font-mono">1.85 DT</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td class="font-bold">LiFePO4 18650 Battery</td>
+        <td>3.2V 1500 mAh (Stable up to 60°C in Tunisian climate)</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$2.80</td>
+        <td class="text-right font-mono">8.70 DT</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td class="font-bold">Solar Charging Controller</td>
+        <td>TP5000 1A Dedicated LiFePO4 Protection Module</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$0.90</td>
+        <td class="text-right font-mono">2.80 DT</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td class="font-bold">Mini Solar Panel</td>
+        <td>5V / 2W Monocrystalline Weatherproof (110×80mm)</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$2.20</td>
+        <td class="text-right font-mono">6.80 DT</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td class="font-bold">IP65 Enclosure</td>
+        <td>Weatherproof ABS Junction Box + Cable Glands</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$2.50</td>
+        <td class="text-right font-mono">7.75 DT</td>
+      </tr>
+      <tr class="subtotal-row">
+        <td colspan="3">Unit Cost per Sentinel Node</td>
+        <td colspan="3" class="text-right font-mono">$15.60 USD (~48.30 DT)</td>
+      </tr>
+      <tr class="subtotal-row" style="background: #bae6fd !important;">
+        <td colspan="3">SUBTOTAL (6 SENTINEL NODES)</td>
+        <td colspan="3" class="text-right font-mono">$93.60 USD (~289.80 DT)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Reference Node Table -->
+  <div class="section-title">2. Reference Electrochemical Node (×2 Units — Precision Validation)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 30%;">Component</th>
+        <th style="width: 37%;">Technical Specification</th>
+        <th style="width: 8%;" class="text-right">Qty</th>
+        <th style="width: 10%;" class="text-right">Unit ($)</th>
+        <th style="width: 10%;" class="text-right">Unit (DT)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td class="font-bold">ESP32-WROOM-32U</td>
+        <td>Dual-Core MCU with External Antenna Connector</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$4.80</td>
+        <td class="text-right font-mono">14.90 DT</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td class="font-bold">Electrochemical Sensor</td>
+        <td>Precision SO₂/H₂S Specific Transducer with I2C DAC</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$14.50</td>
+        <td class="text-right font-mono">45.00 DT</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td class="font-bold">OLED Field Display</td>
+        <td>0.96" SSD1306 Monochrome 128×64 (Live Readings & GPS)</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$2.40</td>
+        <td class="text-right font-mono">7.45 DT</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td class="font-bold">High-Intensity Strobe</td>
+        <td>12V High-Lumen Amber/Red Visual Warning Strobe</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$3.50</td>
+        <td class="text-right font-mono">10.85 DT</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td class="font-bold">Industrial Siren Buzzer</td>
+        <td>12V 105 dB High-Acoustic Evacuation Buzzer</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$1.80</td>
+        <td class="text-right font-mono">5.60 DT</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td class="font-bold">SIM800L Cellular Modem</td>
+        <td>Quad-Band GPRS/GSM (Emergency SMS Fallback)</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$4.50</td>
+        <td class="text-right font-mono">13.95 DT</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td class="font-bold">Solar Panel & LiFePO4</td>
+        <td>6V/5W Solar Panel + 3000mAh Dual-Cell LiFePO4 Pack</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$10.30</td>
+        <td class="text-right font-mono">31.95 DT</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td class="font-bold">IP66 UV Casing</td>
+        <td>Heavy-Duty Weatherproof & Chemical-Resistant Box</td>
+        <td class="text-right font-mono">1</td>
+        <td class="text-right font-mono">$3.90</td>
+        <td class="text-right font-mono">12.10 DT</td>
+      </tr>
+      <tr class="subtotal-row">
+        <td colspan="3">Unit Cost per Reference Node</td>
+        <td colspan="3" class="text-right font-mono">$45.70 USD (~141.80 DT)</td>
+      </tr>
+      <tr class="subtotal-row" style="background: #bae6fd !important;">
+        <td colspan="3">SUBTOTAL (2 REFERENCE NODES)</td>
+        <td colspan="3" class="text-right font-mono">$91.40 USD (~283.60 DT)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Grand Total Card -->
+  <div class="grand-total-card">
+    <div>
+      <h2>GRAND TOTAL (Full 8-Node Field Grid)</h2>
+      <div style="font-size: 11px; opacity: 0.9;">6 Sentinel Nodes + 2 Reference Nodes + HiveMQ Cloud + GIS Mapping</div>
+    </div>
+    <div class="text-right">
+      <div class="amount">~573.40 TND</div>
+      <div style="font-size: 12px; opacity: 0.9;">($185.00 USD)</div>
+    </div>
+  </div>
+
+  <!-- Benchtop Demo Box -->
+  <div class="demo-box">
+    <h3>💡 Competition Booth Prototype Requirement (Benchtop Demo):</h3>
+    <ul>
+      <li><strong>Total Hardware Needed to Buy for Demo:</strong> 1× ESP32 + 1× MQ-135 + 3× LEDs + 1× Buzzer + Breadboard = <strong>~35 TND Total!</strong></li>
+      <li><strong>Connection:</strong> Connects to your phone's 4G Hotspot (Wi-Fi) directly to HiveMQ Cloud. No gateway or reference node purchase needed.</li>
+      <li><strong>Demonstration:</strong> Spray butane gas with a normal lighter (unlit) near the sensor to trigger live alarm & map plume in &lt; 2 seconds.</li>
+    </ul>
+  </div>
+
+</body>
+</html>
