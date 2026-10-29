@@ -233,25 +233,84 @@ Layer 4 — Local sirens (last resort): Even if all communications fail, the nod
 This multi-layer design means the system keeps working even during a power cut or network outage — exactly when industrial accidents most commonly occur.`
       },
       {
-        keys: ['install', 'placement', 'where', 'location', 'phase', 'deploy', 'plan', 'sensor placement'],
-        answer: `The installation plan for ToxAlert TN is organized in 3 phases:
+        keys: ['sensor network layout', 'network layout', 'layout', 'grid', 'sensors layout', 'how are sensors placed', 'map layout', 'install', 'placement', 'where', 'location', 'phase', 'deploy', 'plan', 'sensor placement'],
+        answer: `The ToxAlert TN sensor network layout is deployed in 3 strategic layers across ~4 km² of Gabès:
 
-📍 PHASE 1 — Industrial Perimeter (Highest Priority):
-• 2 Sentinel nodes on the fence-line of GCT/SIAPE chemical plants
-• 1 Reference node inside the industrial gate (electrochemical, highest accuracy)
-• Detects gas at the source before it spreads
+📍 Layer 1 — Industrial Perimeter Fence (Catch at Source):
+• Sentinel-01 (33.9145°N, 10.0880°E): GCT Chemical plant fence-line
+• Sentinel-02 (33.9180°N, 10.0950°E): SIAPE sulfuric acid northern gate
+• Reference-01 (33.9100°N, 10.0820°E): Industrial main gate (electrochemical validation)
 
-📍 PHASE 2 — Residential Buffer Zone:
-• 3 Sentinel nodes along the border between industrial and residential areas
-• Chott Esselem neighborhood, Ghannouch Road junction, northern perimeter
-• Monitors the direction gas travels based on prevailing wind (SE direction)
+📍 Layer 2 — Residential Buffer Zone (Corridor Tracking):
+• Sentinel-03 (33.9060°N, 10.0940°E): Ghannouch road junction
+• Sentinel-04 (33.9200°N, 10.0830°E): Northern perimeter buffer
+• Sentinel-05 (33.9110°N, 10.1050°E): East residential entrance (Chott Esselem)
 
-📍 PHASE 3 — Community Safety Points:
-• 1 Reference node near the schools cluster
-• Sentinel nodes at hospital, mosque (loudspeaker points), and civil protection station
-• Ensures direct protection of the most vulnerable populations
+📍 Layer 3 — Critical Safety & Community Hubs:
+• Sentinel-06 (33.9020°N, 10.0870°E): Port road & coastal strip
+• Reference-02 (33.9170°N, 10.1000°E): Positioned directly beside the primary & secondary school clusters
 
-Total network: 6 Sentinel + 2 Reference = 8 nodes covering ~4 km² of the high-risk zone.`
+Total network: 6 Sentinel nodes + 2 Reference nodes protecting over 15,000 residents and students.`
+      },
+      {
+        keys: ['api', 'apis', 'what api', 'what apis did we use', 'libraries', 'protocols', 'leaflet', 'mqtt.js', 'esri', 'arcgis'],
+        answer: `ToxAlert TN uses several specialized modern web & IoT APIs:
+
+1. MQTT Protocol API (via MQTT.js WebSockets):
+   Connects to HiveMQ Cloud broker (wss://broker.hivemq.com:8884/mqtt) for ultra-low latency (<100ms) live sensor telemetry streaming.
+
+2. Leaflet.js GIS Mapping API:
+   Renders the tactical GIS map of Gabès, animated pulsing node markers, dynamic coordinate tracking, and the mathematical hazard dispersion plume.
+
+3. Esri ArcGIS REST Tile API:
+   Streams high-resolution satellite imagery and street map layers with zero API keys and zero cost.
+
+4. Web Speech Synthesis API (SpeechSynthesis):
+   Powers this AI assistant's voice output, enabling natural real-time spoken responses.
+
+5. Web Speech Recognition API (SpeechRecognition):
+   Enables hands-free microphone voice input and transcription.
+
+6. Web Audio API (AudioContext):
+   Generates emergency warning acoustic frequencies (850 Hz - 1200 Hz tone sweeps) directly in the browser without external audio files.`
+      },
+      {
+        keys: ['cloud', 'database', 'is cloud the same as database', 'cloud vs database', 'difference between cloud and database', 'storage', 'data storage'],
+        answer: `No, the Cloud and a Database are NOT the same thing! Here is the clear difference:
+
+☁️ THE CLOUD (Where computing runs):
+The Cloud refers to remote servers accessible over the internet. In ToxAlert, our cloud broker is HiveMQ.
+• Its role: Act as a high-speed "Post Office".
+• When an ESP32 detects gas, it shoots the packet into the Cloud, and the Cloud immediately forwards it to the Dashboard in milliseconds.
+• The cloud broker passes data in flight, but does not store it permanently.
+
+💾 A DATABASE (Where data is stored on disk):
+A Database is like an electronic filing cabinet.
+• Its role: Store historical records permanently on disk.
+• Examples: InfluxDB, PostgreSQL, or MongoDB.
+• Used to log gas concentrations over months and years to track environmental pollution trends and generate government compliance reports.
+
+Summary: The Cloud is the ROAD network where data travels; the Database is the PARKING LOT where data stays permanently.`
+      },
+      {
+        keys: ['cost', 'price', 'budget', 'hardware cost', 'components cost', 'how much', 'bill of materials', 'bom', 'expensive'],
+        answer: `ToxAlert TN was engineered to be ultra-low-cost so municipal authorities in Tunisia can deploy it immediately:
+
+💰 Sentinel Node (×6 Units): ~$15.60 USD (~48.30 TND) each
+• ESP32 DevKit V1: $4.20
+• MQ-135 Gas Sensor: $2.10
+• 3.2V LiFePO4 Battery + Solar Panel: $5.00
+• Enclosure, LEDs, Buzzer: $4.30
+
+💰 Reference Node (×2 Units): ~$45.70 USD (~141.80 TND) each
+• Electrochemical SO2/H2S Sensor: $14.50
+• ESP32 + 0.96" OLED Display: $7.20
+• SIM800L Cellular Modem: $4.50
+• High-Output Siren & Strobe: $5.30
+• LiFePO4 Pack + Solar Panel + IP66 Casing: $14.20
+
+📊 Full 8-Node Network Grand Total: ~$185.00 USD (~573 TND)
+Compared to commercial industrial stations that cost $25,000+ each, ToxAlert covers the entire Gabès zone for less than 1% of the cost!`
       },
       {
         keys: ['wokwi', 'simulation', 'run', 'simulate', 'test', 'how to run'],
@@ -350,39 +409,50 @@ For the demo, the judges will likely ask:
     let recognition = null;
 
     function findAnswer(query) {
-      const q = query.toLowerCase().trim();
+      const q = query.toLowerCase().replace(/[?,.!]/g, '').trim();
       let bestMatch = null;
       let bestScore = 0;
 
+      const words = q.split(/\s+/).filter(w => w.length > 2);
+
       for (const entry of KB) {
         let score = 0;
+
         for (const kw of entry.keys) {
-          if (q.includes(kw)) score += kw.split(' ').length;
+          const kwClean = kw.toLowerCase();
+          // Exact full phrase match gets priority
+          if (q.includes(kwClean)) {
+            score += kwClean.split(' ').length * 5;
+          }
+          // Individual word matches
+          for (const w of words) {
+            if (kwClean.includes(w)) {
+              score += 2;
+            }
+          }
         }
+
         if (score > bestScore) {
           bestScore = score;
           bestMatch = entry;
         }
       }
 
-      if (bestScore > 0) return bestMatch.answer;
+      if (bestScore >= 2 && bestMatch) return bestMatch.answer;
 
-      // Fuzzy fallback
-      if (q.includes('?') || q.length > 10) {
-        return `I'm not sure I have the exact answer for that, but here's what I can help with:
+      return `ToxAlert TN is an IoT early-warning hazard screening system for Gabès, Tunisia (IEEE TSYP14 NEXUS).
 
-• Hardware specs and sensor types
-• How the alarm and detection logic works
-• The two-node confirmation rule
-• Backup communication layers (GSM, LoRa)
-• Where to install the sensors (deployment phases)
-• How to run the Wokwi simulation
-• MQTT messaging and the dashboard
+I can give you full details on:
+• Gas detection (SO2, H2S, NO2) and adaptive baseline tracking
+• Two-node confirmation voting rule & hysteresis
+• Sensor network layout and 3 deployment phases
+• APIs used in the project (MQTT.js, Leaflet GIS, Esri REST Tiles)
+• Cloud broker vs Database architecture
+• Hardware bill of materials and costs (~$185 USD total)
+• Backup communication layers (GSM, LoRa, acoustic siren)
+• Running the Wokwi simulation
 
-Try rephrasing your question, or use one of the quick buttons below!`;
-      }
-
-      return `Could you ask that in a different way? I'm trained on the ToxAlert TN project — hardware, firmware, alarms, dashboard, and deployment plan.`;
+Ask me anything about these topics!`;
     }
 
     function appendMessage(role, text) {
