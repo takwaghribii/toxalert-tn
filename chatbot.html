@@ -618,51 +618,98 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     }
 
     // ---------------------------------------------------------------
-    // Voice Input (Speech-to-Text)
+    // Continuous Voice Input (Speech-to-Text)
     // ---------------------------------------------------------------
+    let silenceTimer = null;
+
+    function resetVoiceBtn() {
+      const btn = document.getElementById('voiceBtn');
+      if (btn) {
+        btn.innerHTML = '🎤';
+        btn.className = 'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-400 transition shrink-0';
+        btn.title = 'Speak your question (Click to talk)';
+      }
+    }
+
     function toggleVoiceInput() {
       const btn = document.getElementById('voiceBtn');
+      const input = document.getElementById('userInput');
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
       if (!SpeechRecognition) {
-        appendMessage('bot', 'Voice input is not supported in this browser. Try Chrome or Edge.');
+        appendMessage('bot', 'Voice recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.');
         return;
       }
 
       if (isVoiceListening) {
-        recognition.stop();
+        if (recognition) recognition.stop();
         return;
       }
 
-      recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.continuous = true;       // Stays listening without cutting off in 2 seconds!
+        recognition.interimResults = true;    // Streams words live to the input box as you talk
+        recognition.maxAlternatives = 1;
 
-      recognition.onstart = () => {
-        isVoiceListening = true;
-        btn.innerHTML = '<span class="voice-pulse text-red-400 text-base">🔴</span>';
-        btn.title = 'Listening... click to stop';
-      };
+        let finalTranscript = '';
 
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById('userInput').value = transcript;
-        sendMessage();
-      };
+        recognition.onstart = () => {
+          isVoiceListening = true;
+          finalTranscript = '';
+          btn.innerHTML = '<span class="voice-pulse text-red-500 text-base font-bold animate-pulse">🔴</span>';
+          btn.className = 'w-9 h-9 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/80 flex items-center justify-center transition shrink-0 shadow-lg shadow-red-600/30';
+          btn.title = 'Recording active... speak now, or click to finish';
+          input.placeholder = 'Listening... Speak your question now...';
+        };
 
-      recognition.onerror = () => {
-        isVoiceListening = false;
-        btn.innerHTML = '🎤';
-      };
+        recognition.onresult = (e) => {
+          let interimTranscript = '';
+          for (let i = e.resultIndex; i < e.results.length; ++i) {
+            if (e.results[i].isFinal) {
+              finalTranscript += e.results[i][0].transcript + ' ';
+            } else {
+              interimTranscript += e.results[i][0].transcript;
+            }
+          }
+          const currentText = (finalTranscript + interimTranscript).trim();
+          if (currentText) {
+            input.value = currentText;
+            autoResize(input);
+          }
 
-      recognition.onend = () => {
-        isVoiceListening = false;
-        btn.innerHTML = '🎤';
-        btn.title = 'Speak your question';
-      };
+          // Auto-send after 3 seconds of silence once speech has been captured
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => {
+            if (isVoiceListening && input.value.trim().length > 0) {
+              if (recognition) recognition.stop();
+            }
+          }, 3000);
+        };
 
-      recognition.start();
+        recognition.onerror = (e) => {
+          console.warn('Speech recognition status:', e.error);
+          isVoiceListening = false;
+          clearTimeout(silenceTimer);
+          resetVoiceBtn();
+        };
+
+        recognition.onend = () => {
+          isVoiceListening = false;
+          clearTimeout(silenceTimer);
+          resetVoiceBtn();
+          input.placeholder = 'Ask anything about ToxAlert TN...';
+          if (input.value.trim().length > 0) {
+            sendMessage();
+          }
+        };
+
+        recognition.start();
+      } catch (err) {
+        console.error('Error starting speech recognition:', err);
+        resetVoiceBtn();
+      }
     }
 
     // Init
