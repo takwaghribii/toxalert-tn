@@ -370,18 +370,34 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     function appendMessage(role, text) {
       const container = document.getElementById('chatMessages');
       const wrapper = document.createElement('div');
-      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start items-end gap-2';
 
-      const bubble = document.createElement('div');
-      bubble.className = role === 'user'
-        ? 'chat-bubble-user px-4 py-2.5 text-sm text-white max-w-[80%]'
-        : 'chat-bubble-bot px-4 py-3 text-sm text-slate-200 max-w-[85%] leading-relaxed whitespace-pre-wrap';
+      if (role === 'bot') {
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble-bot px-4 py-3 text-sm text-slate-200 max-w-[85%] leading-relaxed whitespace-pre-wrap';
+        bubble.textContent = text;
 
-      bubble.textContent = text;
-      wrapper.appendChild(bubble);
+        // Speaker button on every bot message
+        const speakBtn = document.createElement('button');
+        speakBtn.title = 'Read aloud';
+        speakBtn.className = 'shrink-0 w-7 h-7 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition mb-1';
+        speakBtn.innerHTML = '🔊';
+        speakBtn.onclick = () => {
+          speakBtn.innerHTML = '🔈';
+          speak(text, () => { speakBtn.innerHTML = '🔊'; });
+        };
+
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(speakBtn);
+      } else {
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble-user px-4 py-2.5 text-sm text-white max-w-[80%]';
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+      }
+
       container.appendChild(wrapper);
       container.scrollTop = container.scrollHeight;
-      return bubble;
     }
 
     function showTyping() {
@@ -428,10 +444,10 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     speechSynth.onvoiceschanged = loadVoices;
     loadVoices();
 
-    function speak(text) {
+    function speak(text, onDone) {
       if (!speechSynth) return;
       speechSynth.cancel();
-      // Strip emojis and collapse newlines into natural pauses
+
       const clean = text
         .replace(/[^\x00-\x7F•]/g, '')
         .replace(/•/g, ',')
@@ -441,15 +457,28 @@ Try rephrasing your question, or use one of the quick buttons below!`;
         .substring(0, 600);
 
       const utterance = new SpeechSynthesisUtterance(clean);
+
+      // Re-try voice load in case it wasn't ready yet
+      if (!preferredVoice) loadVoices();
       if (preferredVoice) utterance.voice = preferredVoice;
+
       utterance.lang = 'en-US';
-      utterance.rate = 0.92;   // slightly slower = clearer
-      utterance.pitch = 1.05;  // slight warmth
+      utterance.rate = 0.92;
+      utterance.pitch = 1.05;
       utterance.volume = 1.0;
       isSpeaking = true;
-      utterance.onend = () => { isSpeaking = false; };
-      utterance.onerror = () => { isSpeaking = false; };
-      speechSynth.speak(utterance);
+
+      utterance.onend = () => {
+        isSpeaking = false;
+        if (onDone) onDone();
+      };
+      utterance.onerror = () => {
+        isSpeaking = false;
+        if (onDone) onDone();
+      };
+
+      // Chrome sometimes needs a tiny delay after cancel()
+      setTimeout(() => speechSynth.speak(utterance), 120);
     }
 
     function stopSpeaking() {
@@ -497,14 +526,6 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     function clearChat() {
       document.getElementById('chatMessages').innerHTML = '';
       showWelcome();
-    }
-
-    function showWelcome() {
-      appendMessage('bot', `Hi! I'm the ToxAlert TN project assistant. 🤖
-
-I know everything about this system — from how the sensors detect SO₂ and H₂S, to how the alarm triggers work, the backup communication layers, where to install the nodes in Gabès, and how to run the Wokwi simulation.
-
-Use the buttons below to ask quick questions, or just type what's on your mind. You can also click 🎤 to speak!`);
     }
 
     // ---------------------------------------------------------------
@@ -556,7 +577,19 @@ Use the buttons below to ask quick questions, or just type what's on your mind. 
     }
 
     // Init
-    showWelcome();
+    // Wait for voices to load before welcome message auto-speaks
+    function showWelcome() {
+      const welcomeText = `Hi! I'm the ToxAlert TN project assistant.\n\nI know everything about this system — how the sensors detect toxic gases, how the alarm triggers, backup comms, where to install the nodes in Gabès, and how to run the simulation.\n\nUse the buttons below or just type. Click the speaker icon on any message to hear it again.`;
+      appendMessage('bot', welcomeText);
+    }
+
+    if (speechSynth.getVoices().length > 0) {
+      loadVoices();
+      showWelcome();
+    } else {
+      speechSynth.onvoiceschanged = () => { loadVoices(); };
+      showWelcome();
+    }
   </script>
 </body>
 </html>
