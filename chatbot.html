@@ -333,9 +333,7 @@ For the demo, the judges will likely ask:
     // ---------------------------------------------------------------
     let isVoiceListening = false;
     let recognition = null;
-    let speechSynth = window.speechSynthesis;
-    let isSpeaking = false;
-    let voiceEnabled = true; // ON by default
+    let voiceEnabled = true;
 
     function findAnswer(query) {
       const q = query.toLowerCase().trim();
@@ -427,80 +425,77 @@ Try rephrasing your question, or use one of the quick buttons below!`;
       if (el) el.remove();
     }
 
-    // Pick the best available voice — prefer Google/Microsoft natural voices
-    let preferredVoice = null;
-    function loadVoices() {
-      const voices = speechSynth.getVoices();
-      const priority = [
-        'Google US English',
-        'Microsoft Aria Online (Natural)',
-        'Microsoft Guy Online (Natural)',
-        'Microsoft David Desktop',
-        'Google UK English Female',
-        'en-US',
-      ];
-      for (const name of priority) {
-        const found = voices.find(v => v.name.includes(name) || v.lang === name);
-        if (found) { preferredVoice = found; break; }
+    // ---------------------------------------------------------------
+    // Voice Engine — Simple & 100% Reliable
+    // ---------------------------------------------------------------
+    const synth = window.speechSynthesis;
+
+    function getBestVoice() {
+      if (!synth) return null;
+      const voices = synth.getVoices();
+      const preferred = ['Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Guy', 'Microsoft David', 'Google UK English'];
+      for (const p of preferred) {
+        const match = voices.find(v => v.name.includes(p));
+        if (match) return match;
       }
-      if (!preferredVoice) {
-        preferredVoice = voices.find(v => v.lang.startsWith('en')) || voices[0] || null;
-      }
+      return voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0] || null;
     }
-    speechSynth.onvoiceschanged = loadVoices;
-    loadVoices();
 
     function speak(text, onDone) {
-      if (!speechSynth || !voiceEnabled) return;
-      speechSynth.cancel();
-
-      const clean = text
-        .replace(/[^\x00-\x7F•]/g, '')
-        .replace(/•/g, ',')
-        .replace(/\n+/g, '. ')
-        .replace(/\s{2,}/g, ' ')
-        .trim()
-        .substring(0, 600);
-
-      const utterance = new SpeechSynthesisUtterance(clean);
-
-      // Re-try voice load in case it wasn't ready yet
-      if (!preferredVoice) loadVoices();
-      if (preferredVoice) utterance.voice = preferredVoice;
-
-      utterance.lang = 'en-US';
-      utterance.rate = 0.92;
-      utterance.pitch = 1.05;
-      utterance.volume = 1.0;
-      isSpeaking = true;
-
-      utterance.onend = () => {
-        isSpeaking = false;
+      if (!voiceEnabled || !synth) {
         if (onDone) onDone();
-      };
-      utterance.onerror = () => {
-        isSpeaking = false;
-        if (onDone) onDone();
-      };
+        return;
+      }
+      try {
+        if (synth.paused) synth.resume();
+        synth.cancel();
 
-      // Chrome sometimes needs a tiny delay after cancel()
-      setTimeout(() => speechSynth.speak(utterance), 120);
+        const clean = text
+          .replace(/[*_#`~]/g, '')
+          .replace(/[^\x00-\x7F]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 450);
+
+        if (!clean) {
+          if (onDone) onDone();
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(clean);
+        const voice = getBestVoice();
+        if (voice) utterance.voice = voice;
+        utterance.lang = 'en-US';
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+
+        utterance.onend = () => { if (onDone) onDone(); };
+        utterance.onerror = (e) => {
+          console.warn('TTS error:', e);
+          if (onDone) onDone();
+        };
+
+        synth.speak(utterance);
+      } catch (err) {
+        console.error('Speech error:', err);
+        if (onDone) onDone();
+      }
     }
 
     function stopSpeaking() {
-      speechSynth.cancel();
-      isSpeaking = false;
+      if (synth) synth.cancel();
     }
 
     function toggleGlobalVoice() {
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById('globalVoiceBtn');
-      const label = document.getElementById('globalVoiceLabel');
       if (voiceEnabled) {
         btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5';
         btn.innerHTML = '🔊 <span id="globalVoiceLabel">Voice ON</span>';
+        speak("Voice output active.");
       } else {
-        speechSynth.cancel();
+        if (synth) synth.cancel();
         btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold transition flex items-center gap-1.5';
         btn.innerHTML = '🔇 <span id="globalVoiceLabel">Voice OFF</span>';
       }
@@ -528,7 +523,7 @@ Try rephrasing your question, or use one of the quick buttons below!`;
         const answer = findAnswer(text);
         appendMessage('bot', answer);
         speak(answer);
-      }, 600 + Math.random() * 400);
+      }, 500);
     }
 
     function handleKey(e) {
@@ -597,19 +592,16 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     }
 
     // Init
-    // Wait for voices to load before welcome message auto-speaks
     function showWelcome() {
       const welcomeText = `Hi! I'm the ToxAlert TN project assistant.\n\nI know everything about this system — how the sensors detect toxic gases, how the alarm triggers, backup comms, where to install the nodes in Gabès, and how to run the simulation.\n\nUse the buttons below or just type. Click the speaker icon on any message to hear it again.`;
       appendMessage('bot', welcomeText);
     }
 
-    if (speechSynth.getVoices().length > 0) {
-      loadVoices();
-      showWelcome();
-    } else {
-      speechSynth.onvoiceschanged = () => { loadVoices(); };
-      showWelcome();
+    // Load voices and render welcome
+    if (synth && synth.onvoiceschanged !== undefined) {
+      synth.onvoiceschanged = () => { getBestVoice(); };
     }
+    showWelcome();
   </script>
 </body>
 </html>
