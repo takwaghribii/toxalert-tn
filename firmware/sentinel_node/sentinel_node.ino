@@ -1,194 +1,197 @@
+/*
+ * ToxAlert TN - Sentinel Node Firmware
+ * Target: ESP32 DevKit V1
+ * Subsystem: Ambient Air Screening & Local Acoustic Signaling
+ */
+
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
 
-// --- Pin Definitions ---
-#define GAS_ADC_PIN       34
-#define LED_SAFE_PIN      16    // Green LED: Normal / Safe
-#define LED_WATCH_PIN     17    // Yellow LED: Watch / Caution
-#define LED_ALARM_PIN     18    // Red LED: Alarm / Danger
-#define BUZZER_PIN        19    // Piezo Siren
+#define PIN_GAS_ADC       34
+#define PIN_LED_SAFE      16
+#define PIN_LED_WATCH     17
+#define PIN_LED_ALARM     18
+#define PIN_BUZZER        19
 
-// --- Responsive Sensitivity Tuning ---
-#define SAMPLE_WINDOW     5
-#define WATCH_DELTA       250   // Sensitive: quick transition to WATCH
-#define ALARM_DELTA       700   // Responsive: triggers ALARM smoothly
-#define HYSTERESIS_COUNT  3     // Fast recovery once gas clears
+#define FILTER_WINDOW     5
+#define THRESHOLD_WATCH   250
+#define THRESHOLD_ALARM   700
+#define HYSTERESIS_CYCLES 3
 
-// --- GPS & Cloud Telemetry (Gabes Chemical Complex, Tunisia) ---
-const float NODE_LAT      = 33.9145f;
-const float NODE_LON      = 10.0880f;
-const char* WIFI_SSID     = "Wokwi-GUEST";
-const char* WIFI_PASS     = "";
-const char* MQTT_BROKER   = "broker.hivemq.com";
-const int   MQTT_PORT     = 1883;
-const char* MQTT_TOPIC    = "toxalert/tunisia/sector_b";
-const char* NODE_ID       = "SENTINEL_01";
+const float NODE_LAT    = 33.9145f;
+const float NODE_LON    = 10.0880f;
+const char* WIFI_SSID   = "Wokwi-GUEST";
+const char* WIFI_PASS   = "";
+const char* MQTT_HOST   = "broker.hivemq.com";
+const int   MQTT_PORT   = 1883;
+const char* MQTT_TOPIC  = "toxalert/tunisia/sector_b";
+const char* NODE_ID     = "SENTINEL_01";
 
-enum class SystemState { NORMAL, WATCH, ALARM };
-SystemState currentState = SystemState::NORMAL;
+enum NodeState {
+    STATE_NORMAL = 0,
+    STATE_WATCH  = 1,
+    STATE_ALARM  = 2
+};
 
-float runningBaseline = 500.0f;
-int clearRecoveryCounter = 0;
-unsigned long lastMqttPublish = 0;
+NodeState state = STATE_NORMAL;
+float baseline = 500.0f;
+int recoveryTicks = 0;
+uint32_t lastTx = 0;
 
-WiFiClient espClient;
-PubSubClient mqttClient(espClient);
+WiFiClient netClient;
+PubSubClient mqtt(netClient);
 
-// Rapid 5-sample median filter to reject electrical ADC spikes
-int getMedianSample() {
-    int buffer[SAMPLE_WINDOW];
-    for (int i = 0; i < SAMPLE_WINDOW; i++) {
-        buffer[i] = analogRead(GAS_ADC_PIN);
+int readFilteredGas() {
+    int samples[FILTER_WINDOW];
+    for (int i = 0; i < FILTER_WINDOW; ++i) {
+        samples[i] = analogRead(PIN_GAS_ADC);
         delayMicroseconds(50);
     }
-    // Insertion sort
-    for (int i = 1; i < SAMPLE_WINDOW; i++) {
-        int key = buffer[i];
+
+    for (int i = 1; i < FILTER_WINDOW; ++i) {
+        int key = samples[i];
         int j = i - 1;
-        while (j >= 0 && buffer[j] > key) {
-            buffer[j + 1] = buffer[j];
-            j--;
+        while (j >= 0 && samples[j] > key) {
+            samples[j + 1] = samples[j];
+            --j;
         }
-        buffer[j + 1] = key;
+        samples[j + 1] = key;
     }
-    return buffer[SAMPLE_WINDOW / 2];
+    return samples[FILTER_WINDOW / 2];
 }
 
-// Ultra-fast hardware output update
-void applyIndicators(SystemState state) {
-    digitalWrite(LED_SAFE_PIN,  state == SystemState::NORMAL ? HIGH : LOW);
-    digitalWrite(LED_WATCH_PIN, state == SystemState::WATCH  ? HIGH : LOW);
-    digitalWrite(LED_ALARM_PIN, state == SystemState::ALARM  ? HIGH : LOW);
+void setIndicators(NodeState s) {
+    digitalWrite(PIN_LED_SAFE,  s == STATE_NORMAL ? HIGH : LOW);
+    digitalWrite(PIN_LED_WATCH, s == STATE_WATCH  ? HIGH : LOW);
+    digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW);
 
-    if (state == SystemState::ALARM) {
-        tone(BUZZER_PIN, 950);
+    if (s == STATE_ALARM) {
+        tone(PIN_BUZZER, 950);
     } else {
-        noTone(BUZZER_PIN);
+        noTone(PIN_BUZZER);
     }
 }
 
 void connectWiFi() {
-    Serial.print(F("[WIFI] Connecting to Wokwi-GUEST"));
+    Serial.print("[net] connecting to ");
+    Serial.println(WIFI_SSID);
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
 
-    int attempts = 0;
-    while (WiFi.status() != WL_CONNECTED && attempts < 15) {
+    int retries = 0;
+    while (WiFi.status() != WL_CONNECTED && retries < 20) {
         delay(200);
         Serial.print('.');
-        attempts++;
+        retries++;
     }
+    Serial.println();
     if (WiFi.status() == WL_CONNECTED) {
-        Serial.println(F("\n[WIFI] Connected!"));
+        Serial.print("[net] ip: ");
+        Serial.println(WiFi.localIP());
     }
 }
 
-void ensureMQTT() {
-    if (!mqttClient.connected()) {
-        String clientId = String("ToxAlert-") + String(random(0xffff), HEX);
-        if (mqttClient.connect(clientId.c_str())) {
-            Serial.println(F("[MQTT] Cloud Sync Active!"));
-        }
+void checkMqtt() {
+    if (mqtt.connected()) return;
+
+    char cid[32];
+    snprintf(cid, sizeof(cid), "tox-snt-%04X", (uint16_t)random(0xFFFF));
+    if (mqtt.connect(cid)) {
+        Serial.println("[mqtt] connected");
     }
 }
 
-void publishTelemetry(int rawGas, float baseline, SystemState state) {
-    if (!mqttClient.connected()) return;
+void sendTelemetry(int raw, float base, NodeState s) {
+    if (!mqtt.connected()) return;
 
-    const char* stateStr = (state == SystemState::NORMAL) ? "NORMAL" :
-                           (state == SystemState::WATCH)  ? "WATCH"  : "ALARM";
+    const char* strState = (s == STATE_NORMAL) ? "NORMAL" :
+                           (s == STATE_WATCH)  ? "WATCH"  : "ALARM";
 
-    char payload[220];
-    snprintf(payload, sizeof(payload),
+    char buf[192];
+    snprintf(buf, sizeof(buf),
              "{\"node\":\"%s\",\"lat\":%.4f,\"lon\":%.4f,\"state\":\"%s\",\"raw\":%d,\"baseline\":%.1f,\"excess\":%d}",
-             NODE_ID, NODE_LAT, NODE_LON, stateStr, rawGas, baseline, (int)(rawGas - baseline));
+             NODE_ID, NODE_LAT, NODE_LON, strState, raw, base, (int)(raw - base));
 
-    mqttClient.publish(MQTT_TOPIC, payload);
-    Serial.printf("[TX] %s\n", payload);
+    mqtt.publish(MQTT_TOPIC, buf);
+    Serial.print("[tx] ");
+    Serial.println(buf);
 }
 
 void setup() {
     Serial.begin(115200);
     analogReadResolution(12);
 
-    pinMode(LED_SAFE_PIN, OUTPUT);
-    pinMode(LED_WATCH_PIN, OUTPUT);
-    pinMode(LED_ALARM_PIN, OUTPUT);
-    pinMode(BUZZER_PIN, OUTPUT);
+    pinMode(PIN_LED_SAFE, OUTPUT);
+    pinMode(PIN_LED_WATCH, OUTPUT);
+    pinMode(PIN_LED_ALARM, OUTPUT);
+    pinMode(PIN_BUZZER, OUTPUT);
 
-    runningBaseline = (float)analogRead(GAS_ADC_PIN);
-    applyIndicators(currentState);
+    baseline = (float)analogRead(PIN_GAS_ADC);
+    setIndicators(state);
 
-    Serial.println(F("\n--- ToxAlert TN High-Speed Sentinel Node ---"));
     connectWiFi();
-    mqttClient.setServer(MQTT_BROKER, MQTT_PORT);
-    ensureMQTT();
+    mqtt.setServer(MQTT_HOST, MQTT_PORT);
+    checkMqtt();
 }
 
 void loop() {
     if (WiFi.status() != WL_CONNECTED) {
         connectWiFi();
     } else {
-        ensureMQTT();
-        mqttClient.loop();
+        checkMqtt();
+        mqtt.loop();
     }
 
-    // 1. Instant Signal Acquisition
-    int currentSample = getMedianSample();
-    float excess = (float)currentSample - runningBaseline;
-    SystemState nextState = currentState;
+    int raw = readFilteredGas();
+    float excess = (float)raw - baseline;
+    NodeState nextState = state;
 
-    // 2. High-Speed Decision Engine
-    switch (currentState) {
-        case SystemState::NORMAL:
-            // Slow adaptive baseline tracking only when safe
-            runningBaseline = (0.998f * runningBaseline) + (0.002f * (float)currentSample);
-
-            if (excess > ALARM_DELTA) {
-                nextState = SystemState::ALARM;
-            } else if (excess > WATCH_DELTA) {
-                nextState = SystemState::WATCH;
+    switch (state) {
+        case STATE_NORMAL:
+            baseline = (0.998f * baseline) + (0.002f * (float)raw);
+            if (excess > THRESHOLD_ALARM) {
+                nextState = STATE_ALARM;
+            } else if (excess > THRESHOLD_WATCH) {
+                nextState = STATE_WATCH;
             }
-            clearRecoveryCounter = 0;
+            recoveryTicks = 0;
             break;
 
-        case SystemState::WATCH:
-            if (excess > ALARM_DELTA) {
-                nextState = SystemState::ALARM;
-                clearRecoveryCounter = 0;
-            } else if (excess < WATCH_DELTA) {
-                if (++clearRecoveryCounter >= HYSTERESIS_COUNT) {
-                    nextState = SystemState::NORMAL;
-                    clearRecoveryCounter = 0;
+        case STATE_WATCH:
+            if (excess > THRESHOLD_ALARM) {
+                nextState = STATE_ALARM;
+                recoveryTicks = 0;
+            } else if (excess < THRESHOLD_WATCH) {
+                if (++recoveryTicks >= HYSTERESIS_CYCLES) {
+                    nextState = STATE_NORMAL;
+                    recoveryTicks = 0;
                 }
             } else {
-                clearRecoveryCounter = 0;
+                recoveryTicks = 0;
             }
             break;
 
-        case SystemState::ALARM:
-            if (excess < (ALARM_DELTA - 150)) {
-                if (++clearRecoveryCounter >= HYSTERESIS_COUNT) {
-                    nextState = SystemState::WATCH;
-                    clearRecoveryCounter = 0;
+        case STATE_ALARM:
+            if (excess < (THRESHOLD_ALARM - 150)) {
+                if (++recoveryTicks >= HYSTERESIS_CYCLES) {
+                    nextState = STATE_WATCH;
+                    recoveryTicks = 0;
                 }
             } else {
-                clearRecoveryCounter = 0;
+                recoveryTicks = 0;
             }
             break;
     }
 
-    // 3. Instantaneous LED & Siren update (Zero lag)
-    bool stateChanged = (nextState != currentState);
-    currentState = nextState;
-    applyIndicators(currentState);
+    bool stateChanged = (nextState != state);
+    state = nextState;
+    setIndicators(state);
 
-    // 4. Non-blocking Telemetry Dispatch
-    unsigned long interval = (currentState == SystemState::NORMAL) ? 2500 : 800;
-    if (stateChanged || (millis() - lastMqttPublish >= interval)) {
-        publishTelemetry(currentSample, runningBaseline, currentState);
-        lastMqttPublish = millis();
+    uint32_t interval = (state == STATE_NORMAL) ? 2500 : 800;
+    if (stateChanged || (millis() - lastTx >= interval)) {
+        sendTelemetry(raw, baseline, state);
+        lastTx = millis();
     }
 
     delay(15);
