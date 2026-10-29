@@ -121,10 +121,10 @@
         🎤
       </button>
 
-      <!-- Stop speaking button -->
-      <button onclick="stopSpeaking()" title="Stop voice"
-        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-400 transition shrink-0">
-        🔇
+      <!-- Mute / Voice Toggle button -->
+      <button id="inputMuteBtn" onclick="toggleGlobalVoice()" title="Voice is active — Click to mute"
+        class="w-9 h-9 rounded-xl bg-sky-950/60 hover:bg-slate-700 border border-sky-500/50 flex items-center justify-center text-sky-300 transition shrink-0 shadow-sm">
+        🔊
       </button>
 
       <!-- Send button -->
@@ -555,14 +555,26 @@ Try rephrasing your question, or use one of the quick buttons below!`;
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById('globalVoiceBtn');
       const label = document.getElementById('globalVoiceLabel');
+      const inputMute = document.getElementById('inputMuteBtn');
+
       if (voiceEnabled) {
-        btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5';
+        if (btn) btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5';
         if (label) label.textContent = 'Voice ON';
+        if (inputMute) {
+          inputMute.innerHTML = '🔊';
+          inputMute.title = 'Voice active — click to mute';
+          inputMute.className = 'w-9 h-9 rounded-xl bg-sky-950/60 hover:bg-slate-700 border border-sky-500/50 flex items-center justify-center text-sky-300 transition shrink-0 shadow-sm';
+        }
         speak("Voice output active.");
       } else {
         stopSpeaking();
-        btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold transition flex items-center gap-1.5';
+        if (btn) btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold transition flex items-center gap-1.5';
         if (label) label.textContent = 'Voice OFF';
+        if (inputMute) {
+          inputMute.innerHTML = '🔇';
+          inputMute.title = 'Voice muted — click to enable';
+          inputMute.className = 'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-400 transition shrink-0';
+        }
       }
     }
 
