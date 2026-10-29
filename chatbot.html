@@ -693,6 +693,13 @@ Try rephrasing your question, or use one of the quick buttons below!`;
           isVoiceListening = false;
           clearTimeout(silenceTimer);
           resetVoiceBtn();
+          if (e.error === 'not-allowed' || e.error === 'network' || e.error === 'service-not-allowed') {
+            if (window.location.protocol === 'file:') {
+              appendMessage('bot', '⚠️ Chrome blocks microphones on local file:// files.\n\nPlease open the chatbot via your private local server:\n👉 http://localhost:5000/chatbot.html\n(It is running right now!)');
+            } else {
+              appendMessage('bot', '⚠️ Microphone access was blocked. Please check your browser microphone permission.');
+            }
+          }
         };
 
         recognition.onend = () => {
