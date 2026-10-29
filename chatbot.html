@@ -61,6 +61,11 @@
       <button onclick="clearChat()" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition">
         Clear
       </button>
+      <!-- Global voice toggle — ON by default -->
+      <button id="globalVoiceBtn" onclick="toggleGlobalVoice()" title="Toggle auto-speak"
+        class="text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5">
+        🔊 <span id="globalVoiceLabel">Voice ON</span>
+      </button>
     </div>
   </header>
 
@@ -330,6 +335,7 @@ For the demo, the judges will likely ask:
     let recognition = null;
     let speechSynth = window.speechSynthesis;
     let isSpeaking = false;
+    let voiceEnabled = true; // ON by default
 
     function findAnswer(query) {
       const q = query.toLowerCase().trim();
@@ -445,7 +451,7 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     loadVoices();
 
     function speak(text, onDone) {
-      if (!speechSynth) return;
+      if (!speechSynth || !voiceEnabled) return;
       speechSynth.cancel();
 
       const clean = text
@@ -484,6 +490,20 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     function stopSpeaking() {
       speechSynth.cancel();
       isSpeaking = false;
+    }
+
+    function toggleGlobalVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('globalVoiceBtn');
+      const label = document.getElementById('globalVoiceLabel');
+      if (voiceEnabled) {
+        btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5';
+        btn.innerHTML = '🔊 <span id="globalVoiceLabel">Voice ON</span>';
+      } else {
+        speechSynth.cancel();
+        btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold transition flex items-center gap-1.5';
+        btn.innerHTML = '🔇 <span id="globalVoiceLabel">Voice OFF</span>';
+      }
     }
 
     function sendMessage() {
