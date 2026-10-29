@@ -101,6 +101,12 @@
         🎤
       </button>
 
+      <!-- Stop speaking button -->
+      <button onclick="stopSpeaking()" title="Stop voice"
+        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-400 transition shrink-0">
+        🔇
+      </button>
+
       <!-- Send button -->
       <button onclick="sendMessage()" id="sendBtn"
         class="w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-500 flex items-center justify-center text-white transition shrink-0 shadow-md shadow-sky-900/40">
@@ -399,17 +405,56 @@ Try rephrasing your question, or use one of the quick buttons below!`;
       if (el) el.remove();
     }
 
+    // Pick the best available voice — prefer Google/Microsoft natural voices
+    let preferredVoice = null;
+    function loadVoices() {
+      const voices = speechSynth.getVoices();
+      const priority = [
+        'Google US English',
+        'Microsoft Aria Online (Natural)',
+        'Microsoft Guy Online (Natural)',
+        'Microsoft David Desktop',
+        'Google UK English Female',
+        'en-US',
+      ];
+      for (const name of priority) {
+        const found = voices.find(v => v.name.includes(name) || v.lang === name);
+        if (found) { preferredVoice = found; break; }
+      }
+      if (!preferredVoice) {
+        preferredVoice = voices.find(v => v.lang.startsWith('en')) || voices[0] || null;
+      }
+    }
+    speechSynth.onvoiceschanged = loadVoices;
+    loadVoices();
+
     function speak(text) {
       if (!speechSynth) return;
       speechSynth.cancel();
-      const clean = text.replace(/[🔴🟠🟡🔵🟢📍✅🖥️📊]/g, '').replace(/\n+/g, '. ');
-      const utterance = new SpeechSynthesisUtterance(clean.substring(0, 500));
+      // Strip emojis and collapse newlines into natural pauses
+      const clean = text
+        .replace(/[^\x00-\x7F•]/g, '')
+        .replace(/•/g, ',')
+        .replace(/\n+/g, '. ')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+        .substring(0, 600);
+
+      const utterance = new SpeechSynthesisUtterance(clean);
+      if (preferredVoice) utterance.voice = preferredVoice;
       utterance.lang = 'en-US';
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
+      utterance.rate = 0.92;   // slightly slower = clearer
+      utterance.pitch = 1.05;  // slight warmth
+      utterance.volume = 1.0;
       isSpeaking = true;
       utterance.onend = () => { isSpeaking = false; };
+      utterance.onerror = () => { isSpeaking = false; };
       speechSynth.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      speechSynth.cancel();
+      isSpeaking = false;
     }
 
     function sendMessage() {
