@@ -54,17 +54,32 @@
         <p class="text-[11px] text-slate-400">IEEE TSYP14 NEXUS · Gabès Industrial Safety AI</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <a href="dashboard.html" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
-        ← Dashboard
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="dashboard.html" onclick="goToDashboard(event)" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition flex items-center gap-1">
+        ← <span>Dashboard</span>
       </a>
-      <button onclick="clearChat()" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition">
-        Clear
-      </button>
+
+      <!-- Voice Style Selector -->
+      <select id="voiceStyleSelect" onchange="changeVoiceStyle(this.value)" class="text-[11px] px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 outline-none transition cursor-pointer">
+        <option value="female" selected>👩 Female Voice</option>
+        <option value="male">👨 Male Voice</option>
+        <option value="default">🎙️ System Default</option>
+      </select>
+
       <!-- Global voice toggle — ON by default -->
       <button id="globalVoiceBtn" onclick="toggleGlobalVoice()" title="Toggle auto-speak"
         class="text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5">
         🔊 <span id="globalVoiceLabel">Voice ON</span>
+      </button>
+
+      <!-- Quick Test Voice button -->
+      <button onclick="testVoiceAudio()" title="Test Audio"
+        class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900/50 border border-slate-700 hover:border-sky-500/50 text-sky-400 font-semibold transition flex items-center gap-1">
+        <span>▶</span> <span>Test Voice</span>
+      </button>
+
+      <button onclick="clearChat()" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition">
+        Clear
       </button>
     </div>
   </header>
@@ -426,32 +441,56 @@ Try rephrasing your question, or use one of the quick buttons below!`;
     }
 
     // ---------------------------------------------------------------
-    // Voice Engine — Simple & 100% Reliable
+    // Rock-Solid Speech Engine (Tested & Reliable)
     // ---------------------------------------------------------------
-    const synth = window.speechSynthesis;
+    const speechSynth = window.speechSynthesis;
+    let voiceEnabled = true;
+    let voiceStyle = 'female'; // 'female', 'male', 'default'
 
-    function getBestVoice() {
-      if (!synth) return null;
-      const voices = synth.getVoices();
-      const preferred = ['Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Guy', 'Microsoft David', 'Google UK English'];
-      for (const p of preferred) {
-        const match = voices.find(v => v.name.includes(p));
-        if (match) return match;
+    function getSelectedVoice() {
+      if (!speechSynth) return null;
+      const voices = speechSynth.getVoices();
+      if (!voices || voices.length === 0) return null;
+
+      if (voiceStyle === 'female') {
+        const female = voices.find(v => 
+          (v.lang.startsWith('en')) && 
+          (v.name.toLowerCase().includes('zira') || 
+           v.name.toLowerCase().includes('female') || 
+           v.name.toLowerCase().includes('jenny') || 
+           v.name.toLowerCase().includes('susan') || 
+           v.name.toLowerCase().includes('samantha'))
+        );
+        if (female) return female;
+      } else if (voiceStyle === 'male') {
+        const male = voices.find(v => 
+          (v.lang.startsWith('en')) && 
+          (v.name.toLowerCase().includes('david') || 
+           v.name.toLowerCase().includes('guy') || 
+           v.name.toLowerCase().includes('george') || 
+           v.name.toLowerCase().includes('male'))
+        );
+        if (male) return male;
       }
-      return voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0] || null;
+
+      // Default English voice fallback
+      return voices.find(v => v.lang && v.lang.startsWith('en')) || null;
     }
 
     function speak(text, onDone) {
-      if (!voiceEnabled || !synth) {
+      if (!voiceEnabled || !speechSynth) {
         if (onDone) onDone();
         return;
       }
+
       try {
-        if (synth.paused) synth.resume();
-        synth.cancel();
+        if (speechSynth.paused) speechSynth.resume();
+        speechSynth.cancel(); // Cancel any lingering speech
 
         const clean = text
+          .replace(/[🔴🟠🟡🔵🟢📍✅🖥️📊⚠️⚡💀🤖🏫🏥🕌🏛️🚒🏭]/g, '')
           .replace(/[*_#`~]/g, '')
+          .replace(/•/g, ', ')
           .replace(/[^\x00-\x7F]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim()
@@ -463,41 +502,77 @@ Try rephrasing your question, or use one of the quick buttons below!`;
         }
 
         const utterance = new SpeechSynthesisUtterance(clean);
-        const voice = getBestVoice();
-        if (voice) utterance.voice = voice;
+        const chosenVoice = getSelectedVoice();
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+        }
         utterance.lang = 'en-US';
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
-        utterance.volume = 1.0;
+
+        // Tonal adjustments for distinct pleasant personality
+        if (voiceStyle === 'female') {
+          utterance.pitch = chosenVoice ? 1.08 : 1.25;
+          utterance.rate = 1.0;
+        } else if (voiceStyle === 'male') {
+          utterance.pitch = 0.95;
+          utterance.rate = 1.0;
+        } else {
+          utterance.pitch = 1.0;
+          utterance.rate = 1.0;
+        }
 
         utterance.onend = () => { if (onDone) onDone(); };
         utterance.onerror = (e) => {
-          console.warn('TTS error:', e);
+          console.warn('Speech error:', e);
           if (onDone) onDone();
         };
 
-        synth.speak(utterance);
+        speechSynth.speak(utterance);
       } catch (err) {
-        console.error('Speech error:', err);
+        console.error('TTS execution error:', err);
         if (onDone) onDone();
       }
     }
 
+    function testVoiceAudio() {
+      speak("Hello! ToxAlert assistant voice system is fully active.");
+    }
+
+    function changeVoiceStyle(val) {
+      voiceStyle = val;
+      if (val === 'female') {
+        speak("Switched to clear female voice.");
+      } else if (val === 'male') {
+        speak("Switched to male voice.");
+      } else {
+        speak("Using system default voice.");
+      }
+    }
+
     function stopSpeaking() {
-      if (synth) synth.cancel();
+      if (speechSynth) speechSynth.cancel();
     }
 
     function toggleGlobalVoice() {
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById('globalVoiceBtn');
+      const label = document.getElementById('globalVoiceLabel');
       if (voiceEnabled) {
         btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-500 text-white font-semibold transition flex items-center gap-1.5';
-        btn.innerHTML = '🔊 <span id="globalVoiceLabel">Voice ON</span>';
+        if (label) label.textContent = 'Voice ON';
         speak("Voice output active.");
       } else {
-        if (synth) synth.cancel();
+        stopSpeaking();
         btn.className = 'text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold transition flex items-center gap-1.5';
-        btn.innerHTML = '🔇 <span id="globalVoiceLabel">Voice OFF</span>';
+        if (label) label.textContent = 'Voice OFF';
+      }
+    }
+
+    function goToDashboard(e) {
+      if (e) e.preventDefault();
+      if (window.location.pathname.includes('/dashboard/')) {
+        window.location.href = 'index.html';
+      } else {
+        window.location.href = 'dashboard.html';
       }
     }
 
@@ -597,9 +672,9 @@ Try rephrasing your question, or use one of the quick buttons below!`;
       appendMessage('bot', welcomeText);
     }
 
-    // Load voices and render welcome
-    if (synth && synth.onvoiceschanged !== undefined) {
-      synth.onvoiceschanged = () => { getBestVoice(); };
+    // Initialize voice list
+    if (speechSynth && speechSynth.onvoiceschanged !== undefined) {
+      speechSynth.onvoiceschanged = () => { getSelectedVoice(); };
     }
     showWelcome();
   </script>
