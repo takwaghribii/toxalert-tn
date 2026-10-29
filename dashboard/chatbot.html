@@ -693,12 +693,13 @@ Try rephrasing your question, or use one of the quick buttons below!`;
           isVoiceListening = false;
           clearTimeout(silenceTimer);
           resetVoiceBtn();
-          if (e.error === 'not-allowed' || e.error === 'network' || e.error === 'service-not-allowed') {
-            if (window.location.protocol === 'file:') {
-              appendMessage('bot', '⚠️ Chrome blocks microphones on local file:// files.\n\nPlease open the chatbot via your private local server:\n👉 http://localhost:5000/chatbot.html\n(It is running right now!)');
-            } else {
-              appendMessage('bot', '⚠️ Microphone access was blocked. Please check your browser microphone permission.');
-            }
+
+          if (e.error === 'not-allowed') {
+            appendMessage('bot', '⚠️ Microphone blocked by Windows or Browser.\n\nFix in 2 steps:\n1. In Windows: Open Start menu > search "Microphone privacy settings" > turn ON "Allow desktop apps to access your microphone".\n2. In Edge/Chrome: make sure the mic switch is ON and refresh.');
+          } else if (e.error === 'network') {
+            appendMessage('bot', '⚠️ Speech recognition network error (' + e.error + '). Your browser speech service is offline or unreachable.');
+          } else if (e.error !== 'no-speech') {
+            appendMessage('bot', '⚠️ Voice status: ' + e.error);
           }
         };
 
