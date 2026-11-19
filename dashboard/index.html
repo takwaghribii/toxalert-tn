@@ -601,6 +601,8 @@
   
     /* Tactical Hardware-Accelerated Sensor Radar on Sentinel-01 */
     .sensor-radar-wrap {
+      --radar-c: 0, 242, 254;
+      --radar-hex: #00f2fe;
       position: absolute;
       width: 220px;
       height: 220px;
@@ -609,20 +611,37 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 100;
+      transition: all 0.4s ease;
+    }
+    .sensor-radar-wrap.radar-amber,
+    .sensor-radar-wrap.radar-yellow {
+      --radar-c: 245, 158, 11;
+      --radar-hex: #f59e0b;
+    }
+    .sensor-radar-wrap.radar-red {
+      --radar-c: 239, 68, 68;
+      --radar-hex: #ef4444;
+    }
+    .sensor-radar-wrap.radar-sky,
+    .sensor-radar-wrap.radar-blue {
+      --radar-c: 0, 242, 254;
+      --radar-hex: #00f2fe;
     }
     .sensor-radar-ring-1 {
       position: absolute;
       inset: 32px;
       border-radius: 50%;
-      border: 1px dashed rgba(0, 242, 254, 0.28);
-      box-shadow: 0 0 12px rgba(0, 242, 254, 0.08);
+      border: 1px dashed rgba(var(--radar-c), 0.35);
+      box-shadow: 0 0 12px rgba(var(--radar-c), 0.15);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .sensor-radar-ring-2 {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1.2px solid rgba(0, 242, 254, 0.35);
-      box-shadow: 0 0 16px rgba(0, 242, 254, 0.14);
+      border: 1.2px solid rgba(var(--radar-c), 0.45);
+      box-shadow: 0 0 16px rgba(var(--radar-c), 0.20);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .sensor-radar-beam {
       position: absolute;
@@ -630,13 +649,14 @@
       border-radius: 50%;
       background: conic-gradient(
         from 0deg,
-        rgba(0, 242, 254, 0.40) 0deg,
-        rgba(0, 242, 254, 0.08) 50deg,
+        rgba(var(--radar-c), 0.50) 0deg,
+        rgba(var(--radar-c), 0.10) 50deg,
         transparent 80deg,
         transparent 360deg
       );
       animation: sensorRadarRotate 3.5s linear infinite;
       will-change: transform;
+      transition: background 0.4s ease;
     }
     .sensor-radar-beam::after {
       content: '';
@@ -644,11 +664,12 @@
       top: 50%;
       left: 50%;
       width: 110px;
-      height: 1.8px;
-      background: linear-gradient(90deg, rgba(0, 242, 254, 0.3), #00f2fe);
-      box-shadow: 0 0 10px #00f2fe;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(var(--radar-c), 0.3), var(--radar-hex));
+      box-shadow: 0 0 12px var(--radar-hex);
       transform-origin: 0 50%;
       transform: translateY(-50%);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
     }
     @keyframes sensorRadarRotate {
       0%   { transform: rotate(0deg); }
@@ -1758,8 +1779,9 @@
     // Create Custom Animated SVG Markers
     function createPulseMarker(color, label, isSquare = false, hasRadar = false) {
       const shapeClass = isSquare ? 'rounded' : 'rounded-full';
+      const radarColorClass = (color === 'red') ? 'radar-red' : ((color === 'amber' || color === 'yellow') ? 'radar-amber' : 'radar-sky');
       const radarHTML = hasRadar ? `
-        <div class="sensor-radar-wrap pointer-events-none">
+        <div class="sensor-radar-wrap ${radarColorClass} pointer-events-none">
           <div class="sensor-radar-ring-2"></div>
           <div class="sensor-radar-ring-1"></div>
           <div class="sensor-radar-beam"></div>
@@ -1911,6 +1933,58 @@
     let timerInterval = null;
     let timerSeconds = 0;
 
+    // Synchronize the bottom 4 Node Telemetry tiles (Gas Concentration, Baseline, Toxic Delta, Node Edge State)
+    function updateNodeTelemetryStrip(state, raw, baseline, excess) {
+      const rawEl = document.getElementById('valRaw');
+      const baseEl = document.getElementById('valBaseline');
+      const excessEl = document.getElementById('valExcess');
+      const stateEl = document.getElementById('valState');
+      const fsmEl = document.getElementById('metricFSMDesc');
+      const dotEl = document.getElementById('stateStatusDot');
+      const progress = document.getElementById('gasProgress');
+
+      if (rawEl && raw !== undefined) rawEl.textContent = raw;
+      if (baseEl && baseline !== undefined) baseEl.textContent = Math.round(baseline);
+      if (excessEl && excess !== undefined) {
+        const sign = excess >= 0 ? '+' : '';
+        excessEl.textContent = sign + excess;
+      }
+
+      if (progress && raw !== undefined) {
+        const pct = Math.min(100, Math.max(5, (raw / 4095) * 100));
+        progress.style.width = pct + '%';
+      }
+
+      if (state === 'ALARM') {
+        if (stateEl) {
+          stateEl.textContent = 'HAZARD ALARM';
+          stateEl.className = 'text-xl font-extrabold font-mono text-red-400 tracking-wide';
+        }
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-lg shadow-red-500/50';
+        if (excessEl) excessEl.className = 'text-2xl font-bold font-mono text-red-400';
+        if (fsmEl) fsmEl.textContent = 'FSM: 0x03 Zone Alarm';
+        if (progress) progress.className = 'bg-red-500 h-1 rounded-full transition-all duration-300';
+      } else if (state === 'WATCH') {
+        if (stateEl) {
+          stateEl.textContent = 'WATCH PRE-ALERT';
+          stateEl.className = 'text-xl font-extrabold font-mono text-amber-400 tracking-wide';
+        }
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-lg shadow-amber-400/50';
+        if (excessEl) excessEl.className = 'text-2xl font-bold font-mono text-amber-400';
+        if (fsmEl) fsmEl.textContent = 'FSM: 0x02 Watch Advisory';
+        if (progress) progress.className = 'bg-amber-400 h-1 rounded-full transition-all duration-300';
+      } else {
+        if (stateEl) {
+          stateEl.textContent = 'NORMAL';
+          stateEl.className = 'text-xl font-extrabold font-mono text-emerald-400 tracking-wide';
+        }
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (excessEl) excessEl.className = 'text-2xl font-bold font-mono text-emerald-400';
+        if (fsmEl) fsmEl.textContent = 'FSM: 0x01 Standby';
+        if (progress) progress.className = 'bg-sky-400 h-1 rounded-full transition-all duration-300';
+      }
+    }
+
     let node2SimTimer = null;
     function toggleNode2() {
       node2Simulated = !node2Simulated;
@@ -1926,28 +2000,40 @@
       if (node2Simulated) {
         btnText.textContent = t.simNode2Active;
         btn.className = "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-lg shadow-red-600/30 transition flex items-center gap-1.5";
-        node2Marker.setIcon(createPulseMarker('red', 'Sentinel-02'));
+        
+        // Sentinel-02 detects elevated gas -> amber pulse marker
+        node2Marker.setIcon(createPulseMarker('amber', 'Sentinel-02'));
 
-        // Stage 1: Immediate Sentinel-02 Detection -> Demonstrates WATCH (1/2 Nodes)
+        // Stage 1 (Immediate): WATCH (1/2 Nodes)
+        // Radar on Sentinel-01 turns AMBER (Yellow) indicating high alert scan!
+        node1Marker.setIcon(createPulseMarker('amber', 'Sentinel-01', false, true));
+        updateNodeTelemetryStrip('WATCH', 920, 210, 710);
         evaluateZoneVoting();
 
-        // Stage 2: Gas Plume Dispersion -> Confirmed by Sentinel-01 after 1.2s
-        // Synchronizes the Gas Level Speedometer Dial & upgrades to FULL CRITICAL ALARM!
+        // Stage 2 (1.2s Dispersion Delay): Plume spreads to Sentinel-01 -> FULL CRITICAL ALARM!
         node2SimTimer = setTimeout(() => {
           if (!node2Simulated) return;
           node1Alarm = true;
-          if (node1Marker) node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01', false, true));
+          // Radar and Markers turn ELECTRIC RED on GPS map!
+          node2Marker.setIcon(createPulseMarker('red', 'Sentinel-02'));
+          node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01', false, true));
+          
+          // Speedometer Dial and Bottom Telemetry Strip Synchronize to High Leak Reading
           animateSpeedDial(2850, 480, 'ALARM');
+          updateNodeTelemetryStrip('ALARM', 2850, 480, 2370);
           evaluateZoneVoting();
         }, 1200);
       } else {
         btnText.textContent = t.simNode2;
         btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5";
+        
+        // Reset Markers & Tactical Radar back to CALM CYAN BLUE
         node2Marker.setIcon(createPulseMarker('sky', 'Sentinel-02'));
-        if (node1Marker) node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
+        node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
 
         node1Alarm = false;
         animateSpeedDial(410, 98, 'NORMAL');
+        updateNodeTelemetryStrip('NORMAL', 410, 98, 0);
         evaluateZoneVoting();
       }
     }
@@ -2343,9 +2429,7 @@
         node1Alarm = true;
         map.removeLayer(watchPlumeCircle);
         node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01', false, true));
-        excessEl.className = "text-2xl font-bold font-mono text-red-400";
-        stateEl.className = "text-xl font-extrabold font-mono text-red-400";
-        progress.className = "bg-red-500 h-1 rounded-full transition-all duration-300";
+        updateNodeTelemetryStrip('ALARM', data.raw, data.baseline, data.excess);
       } else if (data.state === 'WATCH') {
         node1Alarm = false;
         
@@ -2361,9 +2445,7 @@
         }
 
         node1Marker.setIcon(createPulseMarker('amber', 'Sentinel-01', false, true));
-        excessEl.className = "text-2xl font-bold font-mono text-amber-400";
-        stateEl.className = "text-xl font-extrabold font-mono text-amber-400";
-        progress.className = "bg-amber-400 h-1 rounded-full transition-all duration-300";
+        updateNodeTelemetryStrip('WATCH', data.raw, data.baseline, data.excess);
 
         // Display Watch Pre-Alert Card when no full Alarm is active
         if (!isAlarmActive) {
@@ -2391,9 +2473,7 @@
         node1Alarm = false;
         map.removeLayer(watchPlumeCircle);
         node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
-        excessEl.className = "text-2xl font-bold font-mono text-emerald-400";
-        stateEl.className = "text-xl font-extrabold font-mono text-emerald-400";
-        progress.className = "bg-sky-400 h-1 rounded-full transition-all duration-300";
+        updateNodeTelemetryStrip('NORMAL', data.raw, data.baseline, data.excess);
       }
 
       evaluateZoneVoting();
