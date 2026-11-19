@@ -952,27 +952,27 @@
                 </g>
               </svg>
 
-              <!-- Balanced Speedtest Readout with Proportional Spacing -->
-              <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-between py-8" style="padding-top: 38px; padding-bottom: 28px;">
+              <!-- Perfectly Aligned Readout Centered Around Pivot (110, 110) -->
+              <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
                 <!-- Upper Block: GAS LEVEL & Hero 410 ADC Readout -->
-                <div class="flex flex-col items-center">
+                <div class="flex flex-col items-center" style="margin-bottom: 20px;">
                   <span id="dialGasLabel" class="text-[10px] font-mono font-bold tracking-[0.16em] text-slate-400 uppercase">GAS LEVEL</span>
-                  <div class="flex items-baseline gap-1.5 mt-1">
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
                     <span id="speedDialValue" class="text-4xl font-extrabold font-mono tracking-tight" style="color:#00f2fe;text-shadow:0 0 18px rgba(0,242,254,0.65);">410</span>
                     <span class="text-xs font-mono font-bold text-cyan-400">ADC</span>
                   </div>
                 </div>
 
                 <!-- Lower Block: PPM & Status Pill Badge -->
-                <div class="flex flex-col items-center">
+                <div class="flex flex-col items-center" style="margin-top: 14px;">
                   <span id="speedDialPpm" class="text-xs font-mono text-slate-300">98 ppm eq</span>
-                  <span id="speedDialBadge" class="mt-1.5 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
+                  <span id="speedDialBadge" class="mt-1 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
                 </div>
               </div>
             </div>
 
-            <!-- Gauge Scale Min / Live / Max -->
-            <div class="flex items-center justify-between w-52 text-[10px] font-mono text-slate-400 -mt-1 px-1">
+            <!-- Gauge Scale Min / Live / Max - Precisely Aligned to Arc Endpoints (w-[115px]) -->
+            <div class="flex items-center justify-between w-[115px] text-[10px] font-mono text-slate-400 -mt-2">
               <span class="needle-scale-label">0</span>
               <span class="text-cyan-400 flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span><span id="scaleLiveText">LIVE</span></span>
               <span class="needle-scale-label">4095</span>
@@ -1911,22 +1911,45 @@
     let timerInterval = null;
     let timerSeconds = 0;
 
+    let node2SimTimer = null;
     function toggleNode2() {
       node2Simulated = !node2Simulated;
       const t = translations[currentLang];
       const btnText = document.getElementById('btnSimNode2Text');
       const btn = document.getElementById('btnSimNode2');
 
+      if (node2SimTimer) {
+        clearTimeout(node2SimTimer);
+        node2SimTimer = null;
+      }
+
       if (node2Simulated) {
         btnText.textContent = t.simNode2Active;
         btn.className = "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-lg shadow-red-600/30 transition flex items-center gap-1.5";
         node2Marker.setIcon(createPulseMarker('red', 'Sentinel-02'));
+
+        // Stage 1: Immediate Sentinel-02 Detection -> Demonstrates WATCH (1/2 Nodes)
+        evaluateZoneVoting();
+
+        // Stage 2: Gas Plume Dispersion -> Confirmed by Sentinel-01 after 1.2s
+        // Synchronizes the Gas Level Speedometer Dial & upgrades to FULL CRITICAL ALARM!
+        node2SimTimer = setTimeout(() => {
+          if (!node2Simulated) return;
+          node1Alarm = true;
+          if (node1Marker) node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01', false, true));
+          animateSpeedDial(2850, 480, 'ALARM');
+          evaluateZoneVoting();
+        }, 1200);
       } else {
         btnText.textContent = t.simNode2;
         btn.className = "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5";
         node2Marker.setIcon(createPulseMarker('sky', 'Sentinel-02'));
+        if (node1Marker) node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
+
+        node1Alarm = false;
+        animateSpeedDial(410, 98, 'NORMAL');
+        evaluateZoneVoting();
       }
-      evaluateZoneVoting();
     }
 
     function evaluateZoneVoting() {
