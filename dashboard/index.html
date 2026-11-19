@@ -952,21 +952,21 @@
                 </g>
               </svg>
 
-              <!-- Crystal-Clear Readout (Positioned above & below pivot - NEVER blocked!) -->
-              <div class="absolute inset-0 flex flex-col items-center justify-between text-center pointer-events-none py-6">
-                <!-- Upper Block: Gas Level Label & Large Digital ADC Readout -->
-                <div class="flex flex-col items-center" style="margin-top: 4px;">
-                  <span id="dialGasLabel" class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
-                  <div class="flex items-baseline gap-1 mt-0.5">
-                    <span id="speedDialValue" class="text-3xl font-extrabold font-mono" style="color:#00f2fe;text-shadow:0 0 16px rgba(0,242,254,0.65);">410</span>
-                    <span class="text-[11px] font-mono font-bold text-cyan-400">ADC</span>
+              <!-- Balanced Speedtest Readout with Proportional Spacing -->
+              <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-between py-8" style="padding-top: 38px; padding-bottom: 28px;">
+                <!-- Upper Block: GAS LEVEL & Hero 410 ADC Readout -->
+                <div class="flex flex-col items-center">
+                  <span id="dialGasLabel" class="text-[10px] font-mono font-bold tracking-[0.16em] text-slate-400 uppercase">GAS LEVEL</span>
+                  <div class="flex items-baseline gap-1.5 mt-1">
+                    <span id="speedDialValue" class="text-4xl font-extrabold font-mono tracking-tight" style="color:#00f2fe;text-shadow:0 0 18px rgba(0,242,254,0.65);">410</span>
+                    <span class="text-xs font-mono font-bold text-cyan-400">ADC</span>
                   </div>
                 </div>
 
-                <!-- Lower Block: PPM Equiv & Status Pill Badge -->
-                <div class="flex flex-col items-center" style="margin-bottom: 2px;">
-                  <span id="speedDialPpm" class="text-[11px] font-mono text-slate-300">98 ppm eq</span>
-                  <span id="speedDialBadge" class="mt-1 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
+                <!-- Lower Block: PPM & Status Pill Badge -->
+                <div class="flex flex-col items-center">
+                  <span id="speedDialPpm" class="text-xs font-mono text-slate-300">98 ppm eq</span>
+                  <span id="speedDialBadge" class="mt-1.5 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
                 </div>
               </div>
             </div>
@@ -1930,14 +1930,69 @@
     }
 
     function evaluateZoneVoting() {
-      // Two-node rule from report: Alarm triggers when 2 nodes confirm in sector
-      const shouldTrigger = node1Alarm || node2Simulated;
+      // Two-node rule from NEXUS competition specification:
+      // A full zone evacuation alarm requires 2 Sentinel nodes OR 1 Reference node in 60s window.
+      const bothNodesConfirmed = node1Alarm && node2Simulated;
+      const singleNodeActive = node1Alarm || node2Simulated;
 
-      if (shouldTrigger && !isAlarmActive) {
-        triggerZoneAlarm();
-      } else if (!shouldTrigger && isAlarmActive) {
-        clearZoneAlarm();
+      if (bothNodesConfirmed) {
+        // 2/2 Nodes confirmed leak -> FULL ZONE EVACUATION ALARM!
+        if (!isAlarmActive) triggerZoneAlarm();
+      } else if (singleNodeActive) {
+        // 1/2 Nodes active -> WATCH / PRE-ALERT ADVISORY (Awaiting 2nd node confirmation)
+        if (isAlarmActive) clearZoneAlarm();
+        triggerWatchAdvisory();
+      } else {
+        // 0 Nodes active -> NORMAL STANDBY
+        if (isAlarmActive) clearZoneAlarm();
+        clearWatchAdvisory();
       }
+    }
+
+    function triggerWatchAdvisory() {
+      const t = translations[currentLang];
+      const card = document.getElementById('alertCard');
+      if (card) {
+        card.className = "hud-card rounded-2xl p-5 border-2 border-amber-500/80 bg-amber-950/20 shadow-xl shadow-amber-950/30 transition-all duration-300";
+      }
+      const badge = document.getElementById('badgeState');
+      if (badge) {
+        badge.className = "px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/40";
+        badge.textContent = currentLang === 'ar' ? "تنبيه مراقبة (1/2 مستشعرات)" : (currentLang === 'fr' ? "VIGILANCE (1/2 NŒUDS)" : "WATCH (1/2 NODES)");
+      }
+      const heading = document.getElementById('alertHeading');
+      if (heading) {
+        heading.textContent = currentLang === 'ar' 
+          ? "القطاع ب: تنبيه استباقي (المستشعر 2 يرصد تسرباً)" 
+          : (currentLang === 'fr' ? "Secteur B : Pré-Alerte (Nœud 2 Actif)" : "Sector B: Pre-Alert (Node 2 Active)");
+      }
+      const body = document.getElementById('alertBody');
+      if (body) {
+        body.textContent = currentLang === 'ar'
+          ? "المستشعر 2 يرصد انبعاثاً غازياً. قاعدة التثبت الثنائي نشطة: في انتظار تأكيد المستشعر 1 قبل إطلاق صافرات الإخلاء."
+          : (currentLang === 'fr'
+            ? "Nœud 2 signale une hausse de gaz. Règle des 2 nœuds active : en attente de confirmation du Nœud 1."
+            : "Sentinel-02 detected elevated gas. Two-node voting active: awaiting confirmation from Sentinel-01 before zone evacuation.");
+      }
+      // Add amber watch plume on Node 2 coordinates
+      watchPlumeCircle.setLatLng([33.9180, 10.0950]);
+      if (!map.hasLayer(watchPlumeCircle)) watchPlumeCircle.addTo(map);
+      if (map.hasLayer(hazardPlumeCircle)) map.removeLayer(hazardPlumeCircle);
+    }
+
+    function clearWatchAdvisory() {
+      if (map.hasLayer(watchPlumeCircle)) map.removeLayer(watchPlumeCircle);
+      const card = document.getElementById('alertCard');
+      if (card) card.className = "hud-card rounded-2xl p-5 border border-slate-800/80 transition-all duration-300";
+      const badge = document.getElementById('badgeState');
+      if (badge) {
+        badge.className = "px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+        badge.textContent = translations[currentLang].badgeStandby;
+      }
+      const heading = document.getElementById('alertHeading');
+      if (heading) heading.textContent = translations[currentLang].normalHeading;
+      const body = document.getElementById('alertBody');
+      if (body) body.textContent = translations[currentLang].normalBody;
     }
 
     function triggerZoneAlarm() {
