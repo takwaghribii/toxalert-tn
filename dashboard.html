@@ -172,6 +172,207 @@
     .tactical-dark-tiles {
       filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(115%);
     }
+  
+    /* ══ SPEEDTEST PURE BLACK THEME & OUTLIER SPRING PHYSICS ══ */
+    body.theme-dark {
+      background-color: #000000 !important;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 242, 254, 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 85% 40%,  rgba(0, 114, 255, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 10% 70%,  rgba(189, 0, 255, 0.06) 0%, transparent 55%) !important;
+      background-attachment: fixed !important;
+      color: #EEF2F6 !important;
+    }
+
+    body.theme-dark header {
+      background: rgba(0, 0, 0, 0.85) !important;
+      border-bottom: 1px solid rgba(0, 242, 254, 0.25) !important;
+      backdrop-filter: blur(28px) !important;
+    }
+    body.theme-dark header h1 .text-sky-400 {
+      color: #00f2fe !important;
+      text-shadow: 0 0 16px rgba(0, 242, 254, 0.6) !important;
+    }
+
+    /* Cards - Outlier glassmorphism with pure black core (NO z-index to protect Leaflet) */
+    body.theme-dark .hud-card {
+      background: rgba(6, 8, 18, 0.82) !important;
+      border: 1px solid rgba(0, 242, 254, 0.18) !important;
+      backdrop-filter: blur(28px) !important;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.9), 0 0 28px rgba(0, 242, 254, 0.04) !important;
+      transition: transform 0.30s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.30s, box-shadow 0.30s !important;
+      position: relative !important;
+    }
+    body.theme-dark .hud-card:hover {
+      transform: translateY(-2px) !important;
+      border-color: rgba(0, 242, 254, 0.45) !important;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.95), 0 0 44px rgba(0, 242, 254, 0.14) !important;
+    }
+    body.theme-dark .hud-subcard {
+      background: rgba(3, 4, 12, 0.92) !important;
+      border: 1px solid rgba(0, 242, 254, 0.12) !important;
+    }
+
+    /* Buttons - Outlier spring physics */
+    body.theme-dark button, body.theme-dark a {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    body.theme-dark button:active {
+      transform: scale(0.96) !important;
+    }
+
+    /* Neon action buttons */
+    #btnSimNode2 {
+      background: linear-gradient(135deg, #00f2fe, #0072ff) !important;
+      color: #000000 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 4px 20px rgba(0, 242, 254, 0.45) !important;
+      font-weight: 800 !important;
+    }
+    #btnSimNode2:hover {
+      box-shadow: 0 6px 30px rgba(0, 242, 254, 0.70) !important;
+      filter: brightness(1.1) !important;
+    }
+    #btnSimNode2.bg-red-600 {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b) !important;
+      box-shadow: 0 4px 20px rgba(255, 65, 108, 0.5) !important;
+      color: #ffffff !important;
+    }
+    #btnTestCrash {
+      background: linear-gradient(135deg, #f7971e, #ffd200) !important;
+      color: #000000 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 4px 20px rgba(255, 210, 0, 0.4) !important;
+      font-weight: 800 !important;
+    }
+    #btnTestCrash:hover {
+      box-shadow: 0 6px 30px rgba(255, 210, 0, 0.65) !important;
+      filter: brightness(1.08) !important;
+    }
+    #mapLayerBtn {
+      background: rgba(0, 242, 254, 0.08) !important;
+      border: 1px solid rgba(0, 242, 254, 0.35) !important;
+      color: #00f2fe !important;
+      border-radius: 9999px !important;
+    }
+    #mapLayerBtn:hover {
+      background: rgba(0, 242, 254, 0.18) !important;
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.4) !important;
+    }
+    #langSelector {
+      background: rgba(2, 4, 14, 0.95) !important;
+      border: 1px solid rgba(0, 242, 254, 0.22) !important;
+      border-radius: 9999px !important;
+    }
+    #langSelector button { border-radius: 9999px !important; }
+    #btnLangEn.bg-sky-500, #btnLangFr.bg-sky-500, #btnLangAr.bg-sky-500 {
+      background: linear-gradient(135deg, #00c6ff, #0072ff) !important;
+      box-shadow: 0 2px 14px rgba(0, 198, 255, 0.5) !important;
+    }
+    #themeBtn, #audioBtn {
+      background: rgba(2, 4, 14, 0.9) !important;
+      border: 1px solid rgba(0, 242, 254, 0.18) !important;
+      border-radius: 9999px !important;
+    }
+    #themeBtn:hover, #audioBtn:hover {
+      border-color: rgba(0, 242, 254, 0.5) !important;
+      color: #00f2fe !important;
+    }
+    body.theme-dark a[href="chatbot.html"] {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.12), rgba(0, 114, 255, 0.18)) !important;
+      border: 1px solid rgba(0, 242, 254, 0.38) !important;
+      color: #00f2fe !important;
+      border-radius: 9999px !important;
+    }
+
+    /* Metric values & tactical accents */
+    #valRaw { color: #00f2fe !important; text-shadow: 0 0 14px rgba(0, 242, 254, 0.4) !important; }
+    #valBaseline { color: #00e599 !important; }
+    #valExcess { color: #c084fc !important; }
+    #gasProgress {
+      background: linear-gradient(90deg, #00f2fe, #0072ff, #bd00ff) !important;
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.6) !important;
+    }
+    .text-sky-400 { color: #00f2fe !important; }
+    .gps-fix-badge {
+      background: rgba(0, 242, 254, 0.1) !important;
+      border: 1px solid rgba(0, 242, 254, 0.45) !important;
+      color: #00f2fe !important;
+      border-radius: 9999px !important;
+    }
+    #tacticalMap {
+      border: 1px solid rgba(0, 242, 254, 0.3) !important;
+      border-radius: 16px !important;
+    }
+    .border-slate-800, .border-slate-800\/80 { border-color: rgba(0, 242, 254, 0.12) !important; }
+    .bg-slate-900, .bg-slate-900\/90, .bg-slate-800\/80, .bg-slate-950, .bg-slate-950\/90, .bg-slate-950\/85 {
+      background: rgba(2, 4, 14, 0.92) !important;
+      border-color: rgba(0, 242, 254, 0.14) !important;
+    }
+
+    /* Dial needle glow */
+    @keyframes needle-glow-pulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(0, 242, 254, 0.7)); }
+      50%      { filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.95)); }
+    }
+    .needle-glow { animation: needle-glow-pulse 2s ease-in-out infinite; }
+
+    /* Orbital Drawer styling */
+    #orbitalDrawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 380px;
+      max-width: calc(100vw - 20px);
+      height: 100vh;
+      background: rgba(4, 7, 16, 0.95);
+      border-left: 1px solid rgba(0, 242, 254, 0.3);
+      backdrop-filter: blur(28px);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(0, 242, 254, 0.08);
+      z-index: 8500;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    #orbitalDrawer.open {
+      transform: translateX(0);
+    }
+    #orbitalTabBtn {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 8400;
+      background: rgba(2, 5, 14, 0.92);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      padding: 12px 8px;
+      color: #00f2fe;
+      cursor: pointer;
+      box-shadow: -6px 0 20px rgba(0, 242, 254, 0.25);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    #orbitalTabBtn:hover {
+      background: rgba(0, 242, 254, 0.15);
+      box-shadow: -8px 0 28px rgba(0, 242, 254, 0.5);
+    }
+    #orbitalTabBtn span {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
   </style>
 </head>
 <body class="theme-dark min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -209,11 +410,11 @@
         <!-- Live Micro-Weather Station -->
         <div class="hidden sm:flex items-center gap-3 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300">
           <div class="flex items-center gap-1 text-slate-400">
-            <span>💨</span> <span id="windDisplay">SE 14 km/h</span>
+            <svg class="w-3.5 h-3.5 inline-block text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg> <span id="windDisplay">SE 14 km/h</span>
           </div>
           <div class="w-px h-3 bg-slate-700"></div>
           <div class="text-slate-400">
-            <span>🌡️</span> <span id="tempDisplay">24.5°C</span>
+            <svg class="w-3.5 h-3.5 inline-block text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg> <span id="tempDisplay">24.5°C</span>
           </div>
         </div>
 
@@ -232,13 +433,13 @@
 
         <!-- Bright / Dark Mode Switcher -->
         <button onclick="toggleTheme()" id="themeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition shadow-sm" title="Toggle Bright / Dark Mode">
-          <span id="themeIcon">☀️</span> <span id="themeText">Bright</span>
+          <span id="themeIcon"><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span> <span id="themeText">Bright</span>
         </button>
 
         <!-- AI Assistant shortcut -->
         <a href="chatbot.html" title="Open AI Project Assistant"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/30 text-xs font-semibold text-sky-400 transition shadow-sm">
-          🤖 <span>Assistant</span>
+          <svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path stroke-linecap="round" d="M12 11V7m-4 4V9m8 2V9M9 21v-2m6 2v-2"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><path stroke-linecap="round" d="M8 7a4 4 0 0 1 8 0"/></svg> <span>Assistant</span>
         </a>
 
         <!-- Siren Mute Toggle -->
@@ -298,20 +499,116 @@
           </div>
           <div class="flex items-center gap-2">
             <button onclick="toggleMapLayer()" id="mapLayerBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
-              <span>🛰️</span> <span>Real Satellite</span>
+              <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span>Real Satellite</span>
             </button>
             <button onclick="toggleNode2()" id="btnSimNode2" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5">
-              <span>⚡</span> <span id="btnSimNode2Text">Simulate Node 2 Leak</span>
+              <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> <span id="btnSimNode2Text">Simulate Node 2 Leak</span>
             </button>
             <button onclick="testNodeCrash()" id="btnTestCrash" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
-              <span>⚠️</span> <span id="btnTestCrashText">Test Sensor Crash</span>
+              <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <span id="btnTestCrashText">Test Sensor Crash</span>
             </button>
             <button onclick="centerMap()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">
-              🎯 Center
+              <svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Center
             </button>
           </div>
         </div>
       </div>
+
+      
+      <!-- Speedtest Hero Speedometer (Speedtest.net Pure Black Edition) -->
+      <div class="hud-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+          
+          <!-- Circular Dial with Unblocked Radial Pointer -->
+          <div class="flex flex-col items-center w-full md:w-5/12">
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <svg class="w-56 h-56" viewBox="0 0 220 220">
+                <defs>
+                  <linearGradient id="gArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00f2fe"/>
+                    <stop offset="45%" stop-color="#0072ff"/>
+                    <stop offset="75%" stop-color="#ffd200"/>
+                    <stop offset="100%" stop-color="#ff3b30"/>
+                  </linearGradient>
+                  <filter id="gGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Track Background (240 deg arc) -->
+                <circle cx="110" cy="110" r="85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"
+                  stroke-dasharray="356 534" stroke-dashoffset="-89" stroke-linecap="round" transform="rotate(60 110 110)"/>
+
+                <!-- Active Value Arc Fill -->
+                <circle id="speedGaugeArc" cx="110" cy="110" r="85" fill="none" stroke="url(#gArc)" stroke-width="12"
+                  stroke-dasharray="35.6 534" stroke-dashoffset="-89" stroke-linecap="round"
+                  filter="url(#gGlow)" transform="rotate(60 110 110)"
+                  style="transition:stroke-dasharray 0.4s cubic-bezier(0.16,1,0.3,1)"/>
+
+                <!-- Sleek Radial Pointer (Spans r=56 to r=85, NEVER enters r<56 so numbers are NEVER blocked!) -->
+                <g id="speedDialNeedle" transform="rotate(-96 110 110)" class="needle-glow" style="transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)">
+                  <line x1="110" y1="56" x2="110" y2="26" stroke="#00f2fe" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="110" cy="26" r="4.5" fill="#00f2fe" filter="url(#gGlow)"/>
+                  <circle cx="110" cy="26" r="2" fill="#ffffff"/>
+                </g>
+              </svg>
+
+              <!-- Completely Unblocked Center Readout with Speedtest Styling -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span id="speedDialValue" class="text-4xl font-extrabold font-mono" style="color:#00f2fe;text-shadow:0 0 18px rgba(0,242,254,0.65);">410</span>
+                  <span class="text-xs font-mono font-bold text-cyan-400">ADC</span>
+                </div>
+                <span id="speedDialPpm" class="text-xs font-mono text-slate-300 mt-1">98 ppm eq</span>
+                <span id="speedDialBadge" class="mt-2 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
+              </div>
+            </div>
+
+            <!-- Gauge Scale Min / Live / Max -->
+            <div class="flex items-center justify-between w-52 text-[10px] font-mono text-slate-400 -mt-1 px-1">
+              <span>0</span>
+              <span class="text-cyan-400 flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>LIVE</span>
+              <span>4095</span>
+            </div>
+          </div>
+
+          <!-- Speedtest Telemetry Diagnostics Grid -->
+          <div class="grid grid-cols-2 gap-3 w-full md:w-7/12">
+            <div class="hud-subcard rounded-xl p-3.5">
+              <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Gabès Edge Ping
+              </div>
+              <div class="text-2xl font-bold font-mono text-white">16<span class="text-xs text-slate-400 ml-1">ms</span></div>
+              <div class="text-[10px] text-slate-500 font-mono mt-0.5">Secteur Chott Esselem</div>
+            </div>
+            <div class="hud-subcard rounded-xl p-3.5">
+              <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Jitter
+              </div>
+              <div class="text-2xl font-bold font-mono text-white">1.8<span class="text-xs text-slate-400 ml-1">ms</span></div>
+              <div class="text-[10px] text-slate-500 font-mono mt-0.5">ESP32 Hardware Clock</div>
+            </div>
+            <div class="hud-subcard rounded-xl p-3.5">
+              <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Packet Delivery
+              </div>
+              <div class="text-2xl font-bold font-mono" style="color:#00e599;">99.8<span class="text-xs text-slate-400 ml-1">%</span></div>
+              <div class="text-[10px] text-slate-500 font-mono mt-0.5">MQTT Cloud QoS 1</div>
+            </div>
+            <div class="hud-subcard rounded-xl p-3.5">
+              <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>Radio RSSI
+              </div>
+              <div class="text-2xl font-bold font-mono" style="color:#00f2fe;">-84<span class="text-xs text-slate-400 ml-1">dBm</span></div>
+              <div class="text-[10px] text-slate-500 font-mono mt-0.5">LoRa 868MHz Gateway</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       <!-- Real-Time Node Telemetry Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -456,7 +753,7 @@
 
           <!-- Master Dispatch All Button -->
           <button onclick="dispatchAllAlerts()" id="btnDispatchAll" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-xs shadow-md shadow-red-900/30 transition flex items-center justify-center gap-1.5">
-            <span>🚨</span> <span id="btnDispatchAllText">Blast Alert to All Schools & Hospitals</span>
+            <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> <span id="btnDispatchAllText">Blast Alert to All Schools & Hospitals</span>
           </button>
 
           <!-- Schools & Hospitals List -->
@@ -465,70 +762,70 @@
             <!-- School 1 -->
             <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base">🏫</span>
+                <svg class="w-4 h-4 text-cyan-400 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 <div class="truncate">
                   <p class="font-semibold text-slate-200 truncate">Chott Esselem Primary</p>
                   <p class="text-[10px] text-slate-400">320 Students • Voice Call</p>
                 </div>
               </div>
               <button onclick="dispatchSingle('inst1', 'Chott Esselem Primary School')" id="inst1_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst1_status">📞 Call</span>
+                <span id="inst1_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
               </button>
             </div>
 
             <!-- School 2 -->
             <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base">🏫</span>
+                <svg class="w-4 h-4 text-cyan-400 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 <div class="truncate">
                   <p class="font-semibold text-slate-200 truncate">Ghannouch Secondary</p>
                   <p class="text-[10px] text-slate-400">480 Students • SMS + Call</p>
                 </div>
               </div>
               <button onclick="dispatchSingle('inst2', 'Ghannouch Secondary School')" id="inst2_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst2_status">📞 Call</span>
+                <span id="inst2_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
               </button>
             </div>
 
             <!-- School 3 -->
             <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base">🏫</span>
+                <svg class="w-4 h-4 text-cyan-400 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 <div class="truncate">
                   <p class="font-semibold text-slate-200 truncate">Lycée Technique Gabès</p>
                   <p class="text-[10px] text-slate-400">600 Students • Shelter In Place</p>
                 </div>
               </div>
               <button onclick="dispatchSingle('inst3', 'Lycée Technique de Gabès')" id="inst3_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst3_status">📞 Call</span>
+                <span id="inst3_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
               </button>
             </div>
 
             <!-- Hospital 1 -->
             <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base">🏥</span>
+                <svg class="w-4 h-4 text-emerald-400 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="2"/><path stroke-linecap="round" d="M9 22v-5h6v5M12 7v6m-3-3h6"/></svg>
                 <div class="truncate">
                   <p class="font-semibold text-slate-200 truncate">Centre Santé Ghannouch</p>
                   <p class="text-[10px] text-slate-400">Local Clinic • Intake Protocol</p>
                 </div>
               </div>
               <button onclick="dispatchSingle('inst4', 'Centre de Santé Ghannouch')" id="inst4_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst4_status">📞 Call</span>
+                <span id="inst4_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
               </button>
             </div>
 
             <!-- Hospital 2 -->
             <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base">🏥</span>
+                <svg class="w-4 h-4 text-emerald-400 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="2"/><path stroke-linecap="round" d="M9 22v-5h6v5M12 7v6m-3-3h6"/></svg>
                 <div class="truncate">
                   <p class="font-semibold text-slate-200 truncate">Hôpital Régional Gabès</p>
                   <p class="text-[10px] text-slate-400">Emergency Desk • 120 Beds</p>
                 </div>
               </div>
               <button onclick="dispatchSingle('inst5', 'Hôpital Régional de Gabès')" id="inst5_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst5_status">📞 Call</span>
+                <span id="inst5_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
               </button>
             </div>
 
@@ -722,47 +1019,46 @@
       }
     }
 
+    
     function toggleTheme() {
       isDarkMode = !isDarkMode;
       const body = document.body;
-      const themeBtn = document.getElementById('themeBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeText = document.getElementById('themeText');
 
       if (!isDarkMode) {
-        // Switch to Bright / Light Mode
         body.classList.remove('theme-dark');
         body.classList.add('theme-light');
-        themeIcon.textContent = "🌙";
-        themeText.textContent = "Dark";
-        themeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 transition shadow-sm";
+        if (themeIcon) themeIcon.innerHTML = '<svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        if (themeText) themeText.textContent = "Dark";
       } else {
-        // Switch to Dark Tactical Mode
         body.classList.remove('theme-light');
         body.classList.add('theme-dark');
-        themeIcon.textContent = "☀️";
-        themeText.textContent = "Bright";
-        themeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition shadow-sm";
+        if (themeIcon) themeIcon.innerHTML = '<svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+        if (themeText) themeText.textContent = "Bright";
       }
       applyMapTheme();
     }
 
+
+    
     function toggleMapLayer() {
       if (isSatellite) {
         map.removeLayer(satelliteLayer);
         map.removeLayer(labelsOverlay);
         streetMapLayer.addTo(map);
-        document.getElementById('mapLayerBtn').innerHTML = "<span>🗺️</span> <span>Street View</span>";
         isSatellite = false;
+        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span> <span>Street View</span>`;
       } else {
         map.removeLayer(streetMapLayer);
         satelliteLayer.addTo(map);
         labelsOverlay.addTo(map);
-        document.getElementById('mapLayerBtn').innerHTML = "<span>🛰️</span> <span>Real Satellite</span>";
         isSatellite = true;
+        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span>Real Satellite</span>`;
       }
       applyMapTheme();
     }
+
 
     function centerMap() {
       map.setView(GABES_COORDS, 15);
@@ -876,10 +1172,17 @@
     let audioContext = null;
     let audioMuted = false;
 
+    
     function toggleAudio() {
       audioMuted = !audioMuted;
-      document.getElementById('audioBtn').textContent = audioMuted ? '🔇' : '🔊';
+      const audioBtn = document.getElementById('audioBtn');
+      if (audioBtn) {
+        audioBtn.innerHTML = audioMuted
+          ? '<svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+          : '<svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path stroke-linecap="round" d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      }
     }
+
 
     function soundAlertChime() {
       if (audioMuted) return;
@@ -1041,7 +1344,7 @@
         btn.className = "px-2 py-1 rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 text-[11px] font-bold transition shrink-0";
         status.innerHTML = "✓ Sent";
       }
-      alert("☎ Priority Automated Call & SMS Dispatched to:\\n" + name + "\\n\\nChannel: GSM Cellular Modem\\nSLA: Delivered in < 60s");
+      alert("[PRIORITY DISPATCH] Automated Call & SMS Dispatched to:\\n" + name + "\\n\\nChannel: GSM Cellular Modem\\nSLA: Delivered in < 60s");
     }
 
     // Master Dispatch to ALL Schools & Hospitals
@@ -1065,7 +1368,7 @@
       const masterBtn = document.getElementById('btnDispatchAll');
       masterBtn.className = "w-full py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-900/30 transition flex items-center justify-center gap-1.5";
       document.getElementById('btnDispatchAllText').textContent = "✓ Completed: All 5 Hubs Alerted";
-      alert("🚨 EMERGENCY BROADCAST ACTIVATED!\\n\\nAutomated Priority Calls & Multilingual SMS successfully queued and transmitted to all 3 schools and 2 medical facilities in Sector B!");
+      alert("[EMERGENCY BROADCAST ACTIVATED] Priority Calls ACTIVATED!\\n\\nAutomated Priority Calls & Multilingual SMS successfully queued and transmitted to all 3 schools and 2 medical facilities in Sector B!");
     }
 
     // -------------------------------------------------------------
@@ -1203,6 +1506,27 @@
     // 6. Real-Time Telemetry & MQTT Ingestion with Dynamic GPS
     // -------------------------------------------------------------
     function updateTelemetryDisplay(data) {
+
+      // Update Speedometer & Orbital Drawer
+      if (typeof animateSpeedDial === 'function') {
+        animateSpeedDial(data.raw, data.baseline, data.state);
+      }
+      const dGas = document.getElementById('drawerGas');
+      const dStatus = document.getElementById('drawerStatus');
+      if (dGas) dGas.textContent = data.raw + ' ADC (' + Math.round(data.baseline) + ' ppm eq)';
+      if (dStatus) {
+        if (data.state === 'ALARM') {
+          dStatus.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30';
+          dStatus.textContent = 'ALARM • DANGER';
+        } else if (data.state === 'WATCH') {
+          dStatus.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+          dStatus.textContent = 'WATCH • ADVISORY';
+        } else {
+          dStatus.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+          dStatus.textContent = 'NORMAL • SAFE';
+        }
+      }
+
       // Update heartbeat timestamp for this node
       if (data.node && nodeRegistry[data.node]) {
         nodeRegistry[data.node].lastSeen = Date.now();
@@ -1322,5 +1646,368 @@
       document.getElementById('auditTimestamp').textContent = now.toTimeString().split(' ')[0];
     }, 1000);
   </script>
+
+  <!-- Orbital Radar Pull Tab (OrbitalRadar.com style) -->
+  <button id="orbitalTabBtn" onclick="toggleOrbitalDrawer()" title="Open Orbital Radar Telemetry">
+    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="m4.93 4.93 4.24 4.24m5.66 5.66 4.24 4.24M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
+    <span>ORBITAL RADAR</span>
+  </button>
+
+  <!-- Orbital Radar Tactical Inspector Drawer -->
+  <div id="orbitalDrawer">
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-cyan-500/20 flex items-center justify-between bg-black/60">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        <div>
+          <h3 class="text-xs font-bold font-mono tracking-wider text-cyan-400 uppercase">ORBITAL RADAR TRACKER</h3>
+          <p class="text-[10px] text-slate-400 font-mono">Target: SENTINEL-01 • Sector B</p>
+        </div>
+      </div>
+      <button onclick="toggleOrbitalDrawer()" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="p-5 flex-1 overflow-y-auto space-y-5 font-mono">
+      
+      <!-- Mini Radar Scan Display (Canvas) -->
+      <div class="flex flex-col items-center">
+        <div class="relative w-48 h-48 rounded-full border border-cyan-500/30 bg-black flex items-center justify-center overflow-hidden shadow-lg shadow-cyan-500/10">
+          <canvas id="miniRadarCanvas" width="192" height="192" class="w-full h-full"></canvas>
+          <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div class="w-2 h-2 rounded-full bg-cyan-400" style="box-shadow: 0 0 10px #00f2fe;"></div>
+          </div>
+        </div>
+        <span class="text-[10px] text-cyan-400/80 mt-2">SECTOR B • SCAN RADIUS 1.2 KM</span>
+      </div>
+
+      <!-- Essential Telemetry (Selected Key Details, clean & focused) -->
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between">
+          <span class="text-slate-400">Gas Reading</span>
+          <span class="font-bold text-cyan-400" id="drawerGas">410 ADC (98 ppm eq)</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between">
+          <span class="text-slate-400">Threat Evaluation</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" id="drawerStatus">NORMAL • SAFE</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between">
+          <span class="text-slate-400">GPS Coordinates</span>
+          <span class="text-slate-200 text-[11px]">33.9145°N, 10.0880°E</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between">
+          <span class="text-slate-400">Constellation Fix</span>
+          <span class="text-sky-400 font-bold">8 SATS • 3D LOCK</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between">
+          <span class="text-slate-400">RF Signal / Power</span>
+          <span class="text-emerald-400">-84 dBm • 3.28V (94%)</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="space-y-2 pt-2">
+        <button onclick="centerMap(); toggleOrbitalDrawer();" class="w-full py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-400 text-xs font-bold transition flex items-center justify-center gap-2">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>
+          Center Map On Target
+        </button>
+        <button onclick="toggleNode2();" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition flex items-center justify-center gap-2">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Simulate Leak Test
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- Starfield Canvas (z-index: 0, pointer-events: none) -->
+  <canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.75;"></canvas>
+
+  <script>
+  // ── 1. Orbital Drawer Controller ──
+  function toggleOrbitalDrawer() {
+    const d = document.getElementById('orbitalDrawer');
+    if (d) d.classList.toggle('open');
+  }
+  function openOrbitalDrawer(nodeId) {
+    const d = document.getElementById('orbitalDrawer');
+    if (d) d.classList.add('open');
+  }
+
+  // ── 2. Mini Radar Canvas inside Orbital Drawer ──
+  (function initMiniRadar() {
+    const c = document.getElementById('miniRadarCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    let ang = 0;
+    function render() {
+      ctx.clearRect(0, 0, 192, 192);
+      const cx = 96, cy = 96;
+      
+      // Radar range rings
+      [28, 56, 84].forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 2 ? 'rgba(0, 242, 254, 0.35)' : 'rgba(0, 242, 254, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Axis crosshairs
+      ctx.beginPath();
+      ctx.moveTo(cx, 10); ctx.lineTo(cx, 182);
+      ctx.moveTo(10, cy); ctx.lineTo(182, cy);
+      ctx.strokeStyle = 'rgba(0, 242, 254, 0.12)';
+      ctx.stroke();
+
+      // Rotating sweep cone
+      ang = (ang + 0.035) % (Math.PI * 2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, 0, 84, 0);
+      g.addColorStop(0, 'rgba(0, 242, 254, 0)');
+      g.addColorStop(0.8, 'rgba(0, 242, 254, 0.22)');
+      g.addColorStop(1, 'rgba(0, 242, 254, 0.7)');
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 84, 0, Math.PI * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+
+      // Pulsing target blip at 45 deg, radius 48
+      const blipX = cx + 42 * Math.cos(-0.7);
+      const blipY = cy + 42 * Math.sin(-0.7);
+      ctx.beginPath();
+      ctx.arc(blipX, blipY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#00f2fe';
+      ctx.shadowColor = '#00f2fe';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(render);
+    }
+    render();
+  })();
+
+  // ── 3. Starfield Particle Canvas ──
+  window.addEventListener('load', function() {
+    const cv = document.getElementById('bgCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const stars = [];
+    for (let i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * cv.width,
+        y: Math.random() * cv.height,
+        r: Math.random() * 1.0 + 0.2,
+        t: Math.random() * 6.28,
+        s: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    const nodes = [];
+    for (let i = 0; i < 14; i++) {
+      nodes.push({
+        x: Math.random() * cv.width,
+        y: Math.random() * cv.height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        r: Math.random() * 1.4 + 0.6,
+        p: Math.random() * 6.28,
+        c: ['#00f2fe', '#0072ff', '#00e599'][Math.floor(Math.random() * 3)]
+      });
+    }
+
+    function renderBg() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      stars.forEach(s => {
+        s.t += s.s;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, 6.28);
+        ctx.fillStyle = 'rgba(210, 225, 255, ' + (0.12 + 0.38 * Math.abs(Math.sin(s.t))) + ')';
+        ctx.fill();
+      });
+
+      nodes.forEach(n => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > cv.width) n.vx *= -1;
+        if (n.y < 0 || n.y > cv.height) n.vy *= -1;
+        n.p += 0.02;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, 6.28);
+        ctx.fillStyle = n.c;
+        ctx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(n.p));
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 140) {
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.strokeStyle = 'rgba(0, 242, 254, ' + (0.08 * (1 - d / 140)) + ')';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(renderBg);
+    }
+    renderBg();
+  });
+
+  // ── 4. Tactical Radar Sweep Overlay for GIS Map ──
+  (function initMapRadarOverlay() {
+    const sc = document.createElement('canvas');
+    sc.id = 'scanRingCanvas';
+    sc.style.cssText = 'position:fixed;pointer-events:none;z-index:450;border-radius:16px;opacity:0;transition:opacity 0.5s ease;';
+    document.body.appendChild(sc);
+    let ang = 0;
+
+    function positionOverMap() {
+      const mapEl = document.getElementById('tacticalMap');
+      if (!mapEl) return;
+      const r = mapEl.getBoundingClientRect();
+      sc.style.left = r.left + 'px';
+      sc.style.top = r.top + 'px';
+      sc.style.width = r.width + 'px';
+      sc.style.height = r.height + 'px';
+      sc.width = Math.round(r.width) || 600;
+      sc.height = Math.round(r.height) || 380;
+      sc.style.opacity = r.width > 0 ? '1' : '0';
+    }
+
+    positionOverMap();
+    window.addEventListener('resize', positionOverMap);
+    window.addEventListener('scroll', positionOverMap);
+
+    function draw() {
+      positionOverMap();
+      const ctx = sc.getContext('2d');
+      const W = sc.width, H = sc.height, cx = W / 2, cy = H / 2;
+      ctx.clearRect(0, 0, W, H);
+
+      // Range rings
+      [W * 0.18, W * 0.32].forEach((r, i) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 6.28);
+        ctx.strokeStyle = i ? 'rgba(0, 114, 255, 0.08)' : 'rgba(0, 242, 254, 0.12)';
+        ctx.setLineDash(i ? [4, 10] : [6, 14]);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Rotating sweep line
+      ang = (ang + 0.008) % (Math.PI * 2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, 0, W * 0.32, 0);
+      g.addColorStop(0, 'rgba(0, 242, 254, 0)');
+      g.addColorStop(0.6, 'rgba(0, 242, 254, 0.08)');
+      g.addColorStop(1, 'rgba(0, 242, 254, 0)');
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, W * 0.32, 0, Math.PI * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W * 0.32, 0);
+      ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // ── 5. Speedtest Dial Animator (Unblocked Center & Radial Pointer) ──
+  let _dialVal = 410, _dialFrame = null;
+  function animateSpeedDial(target, baseline, state) {
+    target = Math.max(0, Math.min(4095, target || 0));
+    const start = _dialVal, t0 = performance.now(), dur = 400;
+    const arc = document.getElementById('speedGaugeArc');
+    const valEl = document.getElementById('speedDialValue');
+    const ppmEl = document.getElementById('speedDialPpm');
+    const badge = document.getElementById('speedDialBadge');
+    const needle = document.getElementById('speedDialNeedle');
+
+    if (_dialFrame) cancelAnimationFrame(_dialFrame);
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3); // Outlier cubic spring easing
+      const v = Math.round(start + (target - start) * e);
+      _dialVal = v;
+
+      if (valEl) valEl.textContent = v;
+      const pct = v / 4095;
+
+      // Fill arc along track
+      if (arc) arc.style.strokeDasharray = (Math.max(2, pct * 356).toFixed(1)) + ' 534';
+
+      // Rotate sleek radial pointer along arc (-120 deg to +120 deg)
+      // Rotates around (110, 110) - stays at outer radius, NEVER touches center numbers!
+      if (needle) {
+        const angle = -120 + pct * 240;
+        needle.setAttribute('transform', 'rotate(' + angle.toFixed(1) + ' 110 110)');
+      }
+
+      if (p < 1) {
+        _dialFrame = requestAnimationFrame(step);
+      } else {
+        _dialVal = target;
+      }
+    }
+    _dialFrame = requestAnimationFrame(step);
+
+    if (ppmEl && baseline) ppmEl.textContent = Math.round(baseline) + ' ppm eq';
+    if (badge) {
+      const st = {
+        'ALARM': ['bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/40', 'DANGER / EVACUATE'],
+        'WATCH': ['bg-amber-400 text-black', 'WATCH PRE-ALERT']
+      };
+      const [cls, txt] = st[state] || ['bg-emerald-500/15 text-emerald-400 border border-emerald-500/30', 'AIR SAFE'];
+      badge.className = 'mt-2 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase ' + cls;
+      badge.textContent = txt;
+    }
+  }
+
+  // Hook Leaflet markers to open drawer once map is initialized
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      if (typeof node1Marker !== 'undefined' && node1Marker) {
+        node1Marker.on('click', function() { openOrbitalDrawer('SENTINEL_01'); });
+      }
+      if (typeof node2Marker !== 'undefined' && node2Marker) {
+        node2Marker.on('click', function() { openOrbitalDrawer('SENTINEL_02'); });
+      }
+    }, 1000);
+  });
+  </script>
+
 </body>
 </html>
