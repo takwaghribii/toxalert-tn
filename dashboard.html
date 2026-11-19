@@ -598,6 +598,67 @@
       color: #0f172a !important;
     }
 
+  
+    /* Tactical Hardware-Accelerated Sensor Radar on Sentinel-01 */
+    .sensor-radar-wrap {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 100;
+    }
+    .sensor-radar-ring-1 {
+      position: absolute;
+      inset: 32px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 242, 254, 0.28);
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.08);
+    }
+    .sensor-radar-ring-2 {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.2px solid rgba(0, 242, 254, 0.35);
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.14);
+    }
+    .sensor-radar-beam {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(0, 242, 254, 0.40) 0deg,
+        rgba(0, 242, 254, 0.08) 50deg,
+        transparent 80deg,
+        transparent 360deg
+      );
+      animation: sensorRadarRotate 3.5s linear infinite;
+      will-change: transform;
+    }
+    .sensor-radar-beam::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 110px;
+      height: 1.8px;
+      background: linear-gradient(90deg, rgba(0, 242, 254, 0.3), #00f2fe);
+      box-shadow: 0 0 10px #00f2fe;
+      transform-origin: 0 50%;
+      transform: translateY(-50%);
+    }
+    @keyframes sensorRadarRotate {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* Ensure tacticalMap clips all children cleanly */
+    #tacticalMap {
+      overflow: hidden !important;
+    }
+
   </style>
 </head>
 <body class="theme-dark min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -1695,14 +1756,22 @@
     }
 
     // Create Custom Animated SVG Markers
-    function createPulseMarker(color, label, isSquare = false) {
+    function createPulseMarker(color, label, isSquare = false, hasRadar = false) {
       const shapeClass = isSquare ? 'rounded' : 'rounded-full';
+      const radarHTML = hasRadar ? `
+        <div class="sensor-radar-wrap pointer-events-none">
+          <div class="sensor-radar-ring-2"></div>
+          <div class="sensor-radar-ring-1"></div>
+          <div class="sensor-radar-beam"></div>
+        </div>
+      ` : '';
       return L.divIcon({
         className: 'custom-div-icon',
         html: `
           <div class="relative flex items-center justify-center">
+            ${radarHTML}
             <div class="absolute w-8 h-8 ${shapeClass} bg-${color}-500/20 radar-ring pointer-events-none"></div>
-            <div class="w-4 h-4 ${shapeClass} bg-${color}-400 border-2 border-slate-950 shadow-lg shadow-${color}-500/50"></div>
+            <div class="w-4 h-4 ${shapeClass} bg-${color}-400 border-2 border-slate-950 shadow-lg shadow-${color}-500/50 relative z-10"></div>
           </div>
         `,
         iconSize: [20, 20],
@@ -1711,7 +1780,7 @@
     }
 
     // Place Nodes on Map using real GPS coordinates in Gabès
-    const node1Marker = L.marker([33.9145, 10.0880], { icon: createPulseMarker('sky', 'Sentinel-01') }).addTo(map)
+    const node1Marker = L.marker([33.9145, 10.0880], { icon: createPulseMarker('sky', 'Sentinel-01', false, true) }).addTo(map)
       .bindPopup("<b>Sentinel 01 (Wokwi Node)</b><br>GPS: 33.9145° N, 10.0880° E<br>Location: Chemical Plant Fence-line<br>Sensors: MQ-135, BME280");
 
     const node2Marker = L.marker([33.9180, 10.0950], { icon: createPulseMarker('sky', 'Sentinel-02') }).addTo(map)
@@ -2121,7 +2190,7 @@
         nodeRegistry['SENTINEL_01'].lastSeen = Date.now();
         hideNodeCrashBanner('SENTINEL_01');
         if (nodeRegistry['SENTINEL_01'].marker) {
-          nodeRegistry['SENTINEL_01'].marker.setIcon(createPulseMarker('sky', 'Sentinel-01'));
+          nodeRegistry['SENTINEL_01'].marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
         }
         if (btn) btn.className = "px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm";
         const t2 = translations[currentLang] || translations['en'];
@@ -2195,7 +2264,7 @@
       if (data.state === 'ALARM') {
         node1Alarm = true;
         map.removeLayer(watchPlumeCircle);
-        node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01'));
+        node1Marker.setIcon(createPulseMarker('red', 'Sentinel-01', false, true));
         excessEl.className = "text-2xl font-bold font-mono text-red-400";
         stateEl.className = "text-xl font-extrabold font-mono text-red-400";
         progress.className = "bg-red-500 h-1 rounded-full transition-all duration-300";
@@ -2213,7 +2282,7 @@
           map.removeLayer(hazardPlumeCircle);
         }
 
-        node1Marker.setIcon(createPulseMarker('amber', 'Sentinel-01'));
+        node1Marker.setIcon(createPulseMarker('amber', 'Sentinel-01', false, true));
         excessEl.className = "text-2xl font-bold font-mono text-amber-400";
         stateEl.className = "text-xl font-extrabold font-mono text-amber-400";
         progress.className = "bg-amber-400 h-1 rounded-full transition-all duration-300";
@@ -2243,7 +2312,7 @@
       } else {
         node1Alarm = false;
         map.removeLayer(watchPlumeCircle);
-        node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01'));
+        node1Marker.setIcon(createPulseMarker('sky', 'Sentinel-01', false, true));
         excessEl.className = "text-2xl font-bold font-mono text-emerald-400";
         stateEl.className = "text-xl font-extrabold font-mono text-emerald-400";
         progress.className = "bg-sky-400 h-1 rounded-full transition-all duration-300";
@@ -2543,91 +2612,7 @@
 
 
   
-  // ── 4. Tactical Radar Scan on Sentinel-01 Sensor ──
-  (function initSensorRadarOverlay() {
-    const sc = document.createElement('canvas');
-    sc.id = 'sensorRadarCanvas';
-    sc.style.cssText = 'position:fixed;pointer-events:none;z-index:420;border-radius:16px;opacity:0;transition:opacity 0.4s ease;';
-    document.body.appendChild(sc);
-    let ang = 0;
-
-    function positionOverMap() {
-      const mapEl = document.getElementById('tacticalMap');
-      if (!mapEl) return;
-      const r = mapEl.getBoundingClientRect();
-      sc.style.left = r.left + 'px';
-      sc.style.top = r.top + 'px';
-      sc.style.width = r.width + 'px';
-      sc.style.height = r.height + 'px';
-      sc.width = Math.round(r.width) || 600;
-      sc.height = Math.round(r.height) || 380;
-      sc.style.opacity = r.width > 0 ? '1' : '0';
-    }
-
-    positionOverMap();
-    window.addEventListener('resize', positionOverMap);
-    window.addEventListener('scroll', positionOverMap);
-
-    function draw() {
-      positionOverMap();
-      const ctx = sc.getContext('2d');
-      const W = sc.width, H = sc.height;
-      ctx.clearRect(0, 0, W, H);
-
-      // Find pixel coordinates of Sentinel-01 on the map
-      let cx = W / 2, cy = H / 2;
-      if (typeof map !== 'undefined' && typeof node1Marker !== 'undefined' && node1Marker) {
-        try {
-          const pt = map.latLngToContainerPoint(node1Marker.getLatLng());
-          if (pt && pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H) {
-            cx = pt.x;
-            cy = pt.y;
-          }
-        } catch(e) {}
-      }
-
-      const scanRadius = Math.min(W, H) * 0.42;
-
-      // Concentric range rings centered on Sentinel-01 sensor
-      [scanRadius * 0.35, scanRadius * 0.68, scanRadius].forEach((r, idx) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = idx === 2 ? 'rgba(0, 242, 254, 0.22)' : 'rgba(0, 242, 254, 0.12)';
-        ctx.setLineDash(idx === 1 ? [4, 8] : []);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
-
-      // Rotating radar sweep cone anchored to Sentinel-01
-      ang = (ang + 0.012) % (Math.PI * 2);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(ang);
-      const g = ctx.createLinearGradient(0, 0, scanRadius, 0);
-      g.addColorStop(0, 'rgba(0, 242, 254, 0)');
-      g.addColorStop(0.7, 'rgba(0, 242, 254, 0.08)');
-      g.addColorStop(1, 'rgba(0, 242, 254, 0.25)');
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, scanRadius, 0, Math.PI * 0.4);
-      ctx.closePath();
-      ctx.fillStyle = g;
-      ctx.fill();
-
-      // Leading beam edge
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(scanRadius, 0);
-      ctx.strokeStyle = 'rgba(0, 242, 254, 0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
+  // Sensor radar now runs natively inside Sentinel-01 marker via GPU CSS transforms for 120fps silky smoothness and perfect map clipping.
 
 
   
