@@ -601,6 +601,7 @@
   </style>
 </head>
 <body class="theme-dark min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.85;"></canvas>
 
   <!-- Top Tactical Command Bar -->
   <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 lg:px-8 py-3">
@@ -1243,6 +1244,10 @@
         hwBatt: "Battery:",
         hwRadio: "Radio:",
         hwBackhaul: "Backhaul:",
+        
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed.",
         tickerHtml: `
           <span class="text-slate-400">Target:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
           <span class="ticker-dot"></span>
@@ -1326,6 +1331,10 @@
         hwBatt: "Batterie :",
         hwRadio: "Radio :",
         hwBackhaul: "Réseau :",
+        
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed.",
         tickerHtml: `
           <span class="text-slate-400">Cible :</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
           <span class="ticker-dot"></span>
@@ -1409,6 +1418,10 @@
         hwBatt: "البطارية:",
         hwRadio: "الراديو:",
         hwBackhaul: "شبكة النقل:",
+        
+        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
+        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
+        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed.",
         tickerHtml: `
           <span class="text-slate-400">الهدف:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
           <span class="ticker-dot"></span>
@@ -2345,7 +2358,7 @@
 
 
   <!-- Starfield Canvas (z-index: 0, pointer-events: none) -->
-  <canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.75;"></canvas>
+  
 
   <script>
   // ── 1. Orbital Drawer Controller ──
@@ -2418,7 +2431,7 @@
   })();
 
   
-  // ── 3. Dynamic Cosmic Starfield & Constellation Grid (Enhanced Movement) ──
+  // ── 3. Dynamic Cosmic Starfield (Strictly Excluded from GPS Map) ──
   window.addEventListener('load', function() {
     const cv = document.getElementById('bgCanvas');
     if (!cv) return;
@@ -2440,7 +2453,7 @@
       });
     }
 
-    // 38 Active moving constellation nodes with drifting vectors & connections
+    // 38 Active moving constellation nodes with drifting vectors
     const nodes = [];
     const colors = ['#00f2fe', '#0072ff', '#00e599', '#38bdf8', '#c084fc'];
     for (let i = 0; i < 38; i++) {
@@ -2458,22 +2471,35 @@
     function renderBg() {
       ctx.clearRect(0, 0, cv.width, cv.height);
 
-      // Render stars with gentle harmonic pulse
+      // Get exact real-time bounding box of the GPS tactical map
+      const mapEl = document.getElementById('tacticalMap');
+      const mr = mapEl ? mapEl.getBoundingClientRect() : null;
+
+      // Helper: check if point (x, y) falls inside the GPS map area (+ margin)
+      function isInsideMap(px, py) {
+        if (!mr) return false;
+        return (px >= mr.left - 6 && px <= mr.right + 6 && py >= mr.top - 6 && py <= mr.bottom + 6);
+      }
+
+      // Render stars - SKIP ANY STAR INSIDE THE GPS MAP!
       stars.forEach(s => {
         s.t += s.s;
+        if (isInsideMap(s.x, s.y)) return; // Keep completely out of GPS map!
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 6.28);
         ctx.fillStyle = s.c + (0.15 + 0.55 * Math.abs(Math.sin(s.t))) + ')';
         ctx.fill();
       });
 
-      // Update & render moving nodes
+      // Update & render moving nodes - SKIP ANY NODE INSIDE THE GPS MAP!
       nodes.forEach(n => {
         n.x += n.vx;
         n.y += n.vy;
         if (n.x < 0 || n.x > cv.width) n.vx *= -1;
         if (n.y < 0 || n.y > cv.height) n.vy *= -1;
         n.p += 0.025;
+
+        if (isInsideMap(n.x, n.y)) return; // Keep completely out of GPS map!
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, 6.28);
@@ -2486,9 +2512,12 @@
         ctx.globalAlpha = 1;
       });
 
-      // Neural constellation links
+      // Neural constellation links - SKIP ANY LINE INTERSECTING THE GPS MAP!
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
+          if (isInsideMap(nodes[i].x, nodes[i].y) || isInsideMap(nodes[j].x, nodes[j].y)) {
+            continue; // Keep completely out of GPS map!
+          }
           const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
           const d = Math.sqrt(dx * dx + dy * dy);
           if (d < 160) {
@@ -2502,13 +2531,104 @@
         }
       }
 
+      // ULTIMATE GUARANTEE: Force clear the GPS map rectangle every single frame!
+      if (mr && mr.width > 0 && mr.height > 0) {
+        ctx.clearRect(mr.left - 4, mr.top - 4, mr.width + 8, mr.height + 8);
+      }
+
       requestAnimationFrame(renderBg);
     }
     renderBg();
   });
 
 
-  // Tactical radar overlay removed as requested — GPS map is 100% crystal clear.
+  
+  // ── 4. Tactical Radar Scan on Sentinel-01 Sensor ──
+  (function initSensorRadarOverlay() {
+    const sc = document.createElement('canvas');
+    sc.id = 'sensorRadarCanvas';
+    sc.style.cssText = 'position:fixed;pointer-events:none;z-index:420;border-radius:16px;opacity:0;transition:opacity 0.4s ease;';
+    document.body.appendChild(sc);
+    let ang = 0;
+
+    function positionOverMap() {
+      const mapEl = document.getElementById('tacticalMap');
+      if (!mapEl) return;
+      const r = mapEl.getBoundingClientRect();
+      sc.style.left = r.left + 'px';
+      sc.style.top = r.top + 'px';
+      sc.style.width = r.width + 'px';
+      sc.style.height = r.height + 'px';
+      sc.width = Math.round(r.width) || 600;
+      sc.height = Math.round(r.height) || 380;
+      sc.style.opacity = r.width > 0 ? '1' : '0';
+    }
+
+    positionOverMap();
+    window.addEventListener('resize', positionOverMap);
+    window.addEventListener('scroll', positionOverMap);
+
+    function draw() {
+      positionOverMap();
+      const ctx = sc.getContext('2d');
+      const W = sc.width, H = sc.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Find pixel coordinates of Sentinel-01 on the map
+      let cx = W / 2, cy = H / 2;
+      if (typeof map !== 'undefined' && typeof node1Marker !== 'undefined' && node1Marker) {
+        try {
+          const pt = map.latLngToContainerPoint(node1Marker.getLatLng());
+          if (pt && pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H) {
+            cx = pt.x;
+            cy = pt.y;
+          }
+        } catch(e) {}
+      }
+
+      const scanRadius = Math.min(W, H) * 0.42;
+
+      // Concentric range rings centered on Sentinel-01 sensor
+      [scanRadius * 0.35, scanRadius * 0.68, scanRadius].forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 2 ? 'rgba(0, 242, 254, 0.22)' : 'rgba(0, 242, 254, 0.12)';
+        ctx.setLineDash(idx === 1 ? [4, 8] : []);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Rotating radar sweep cone anchored to Sentinel-01
+      ang = (ang + 0.012) % (Math.PI * 2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, 0, scanRadius, 0);
+      g.addColorStop(0, 'rgba(0, 242, 254, 0)');
+      g.addColorStop(0.7, 'rgba(0, 242, 254, 0.08)');
+      g.addColorStop(1, 'rgba(0, 242, 254, 0.25)');
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, scanRadius, 0, Math.PI * 0.4);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      // Leading beam edge
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(scanRadius, 0);
+      ctx.strokeStyle = 'rgba(0, 242, 254, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
 
   
   // ── 5. Speedtest Dial Animator (True Center Pivot & Exact Arc Synchronization) ──
