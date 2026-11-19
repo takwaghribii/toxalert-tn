@@ -409,6 +409,195 @@
       letter-spacing: 2px;
     }
 
+  
+    /* ══ COMPREHENSIVE BRIGHT MODE (LIGHT THEME) OVERRIDES ══ */
+    body.theme-light {
+      background-color: #f8fafc !important;
+      background-image: none !important;
+      color: #0f172a !important;
+    }
+
+    /* Hide background starfield in bright mode so page is clean */
+    body.theme-light #bgCanvas {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      display: none !important;
+    }
+
+    /* Header in Bright Mode */
+    body.theme-light header {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+    body.theme-light header h1 { color: #0f172a !important; }
+    body.theme-light header h1 .text-sky-400 { color: #0284c7 !important; text-shadow: none !important; }
+    body.theme-light #headerSubtitle { color: #64748b !important; }
+
+    /* Header pills & buttons in Bright Mode */
+    body.theme-light #themeBtn, 
+    body.theme-light #audioBtn,
+    body.theme-light #langSelector {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+    }
+    body.theme-light #themeBtn:hover, 
+    body.theme-light #audioBtn:hover {
+      border-color: #0284c7 !important;
+      color: #0284c7 !important;
+      background: #f0f9ff !important;
+    }
+    body.theme-light a[href="chatbot.html"] {
+      background: #e0f2fe !important;
+      border: 1px solid #bae6fd !important;
+      color: #0369a1 !important;
+    }
+
+    /* Moving Ticker Marquee in Bright Mode */
+    body.theme-light .orbital-ticker-wrap {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+    }
+    body.theme-light .orbital-ticker-move { color: #334155 !important; }
+    body.theme-light .orbital-ticker-move .text-slate-400 { color: #64748b !important; }
+    body.theme-light .orbital-ticker-move .text-cyan-400 { color: #0284c7 !important; }
+    body.theme-light .orbital-ticker-move .text-emerald-400 { color: #059669 !important; }
+    body.theme-light .orbital-ticker-move .text-amber-400 { color: #d97706 !important; }
+    body.theme-light .orbital-ticker-move .text-sky-400 { color: #0284c7 !important; }
+    body.theme-light .orbital-ticker-move .text-purple-400 { color: #7c3aed !important; }
+    body.theme-light .orbital-ticker-move .text-white { color: #0f172a !important; }
+    body.theme-light .orbital-ticker-move .text-slate-200 { color: #1e293b !important; }
+    body.theme-light .ticker-dot { background: rgba(2, 132, 199, 0.4) !important; }
+
+    /* Cards & Subcards in Bright Mode */
+    body.theme-light .hud-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04) !important;
+      backdrop-filter: none !important;
+    }
+    body.theme-light .hud-card:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.08) !important;
+    }
+    body.theme-light .hud-subcard {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    /* Potentiometer / Speedometer in Bright Mode - HIGH VISIBILITY FIX */
+    body.theme-light #speedGaugeTrackBg {
+      stroke: #e2e8f0 !important;
+      stroke-width: 14 !important;
+    }
+    body.theme-light #speedGaugeTrackBorder {
+      stroke: #cbd5e1 !important;
+      stroke-width: 1 !important;
+    }
+    body.theme-light #speedDialValue {
+      color: #0284c7 !important;
+      text-shadow: none !important;
+    }
+    body.theme-light #dialGasLabel { color: #64748b !important; }
+    body.theme-light #speedDialPpm { color: #475569 !important; font-weight: 600 !important; }
+    body.theme-light #speedDialNeedle line {
+      stroke: #0284c7 !important;
+      stroke-width: 3 !important;
+    }
+    body.theme-light #speedDialNeedle circle.needle-pip {
+      fill: #0284c7 !important;
+    }
+    body.theme-light #speedDialNeedle circle.needle-hub-outer {
+      fill: #0284c7 !important;
+    }
+    body.theme-light #speedDialNeedle circle.needle-hub-inner {
+      fill: #ffffff !important;
+    }
+    body.theme-light .needle-scale-label { color: #64748b !important; }
+
+    /* Telemetry Diagnostics Grid in Bright Mode */
+    body.theme-light .diag-value { color: #0f172a !important; }
+    body.theme-light .diag-label { color: #475569 !important; }
+    body.theme-light .diag-sub { color: #64748b !important; }
+
+    /* Map card in Bright Mode */
+    body.theme-light #tacticalMap {
+      border-color: #cbd5e1 !important;
+      background: #e2e8f0 !important;
+    }
+    body.theme-light #mapLayerBtn {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0284c7 !important;
+    }
+    body.theme-light #btnTestCrash {
+      background: #fef3c7 !important;
+      border: 1px solid #fcd34d !important;
+      color: #92400e !important;
+      box-shadow: none !important;
+    }
+    body.theme-light #btnCenter {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    /* Decision Card in Bright Mode */
+    body.theme-light #alertCard {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-light #btnAcknowledge {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #64748b !important;
+    }
+
+    /* SMS Simulator in Bright Mode */
+    body.theme-light #smsContainer {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-light #smsEmptyNotice { color: #64748b !important; }
+    body.theme-light #targetsHeading { color: #0f172a !important; }
+    body.theme-light #registeredHubsCount { color: #64748b !important; }
+
+    /* Institution List in Bright Mode */
+    body.theme-light .inst-row {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-light .inst-name { color: #0f172a !important; }
+    body.theme-light .inst-type { color: #64748b !important; }
+    body.theme-light .inst-btn {
+      background: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+      color: #166534 !important;
+    }
+
+    /* Orbital Drawer & Tab in Bright Mode */
+    body.theme-light #orbitalTabBtn {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-right: none !important;
+      color: #0284c7 !important;
+      box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08) !important;
+    }
+    body.theme-light #orbitalDrawer {
+      background: #ffffff !important;
+      border-left: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: -15px 0 40px rgba(0, 0, 0, 0.1) !important;
+    }
+    body.theme-light #orbitalDrawer .bg-slate-900\/80 {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
   </style>
 </head>
 <body class="theme-dark min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -610,7 +799,7 @@
           <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
             <span>LAT: 33.9145° N</span>
             <span>LON: 10.0880° E</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700 gps-fix-badge font-semibold">GPS FIX (8 SATS)</span>
+            <span id="gpsFixBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700 gps-fix-badge font-semibold">GPS FIX (8 SATS)</span>
           </div>
         </div>
 
@@ -638,7 +827,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button onclick="toggleMapLayer()" id="mapLayerBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
-              <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span>Real Satellite</span>
+              <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span id="mapLayerBtnText">Real Satellite</span>
             </button>
             <button onclick="toggleNode2()" id="btnSimNode2" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5">
               <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> <span id="btnSimNode2Text">Simulate Node 2 Leak</span>
@@ -646,8 +835,8 @@
             <button onclick="testNodeCrash()" id="btnTestCrash" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <span id="btnTestCrashText">Test Sensor Crash</span>
             </button>
-            <button onclick="centerMap()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">
-              <svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Center
+            <button onclick="centerMap()" id="btnCenter" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">
+              <svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> <span id="btnCenterText">Center</span>
             </button>
           </div>
         </div>
@@ -678,7 +867,7 @@
                 </defs>
 
                 <!-- Track Background (240 deg arc, starts at 120 deg) -->
-                <circle cx="110" cy="110" r="85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"
+                <circle id="speedGaugeTrackBg" cx="110" cy="110" r="85" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"
                   stroke-dasharray="356 534" stroke-dashoffset="-89" stroke-linecap="round" transform="rotate(60 110 110)"/>
 
                 <!-- Active Value Arc Fill -->
@@ -693,11 +882,11 @@
                   <!-- Needle Arm from pivot (110, 110) out to radius 78 (188, 110) -->
                   <line x1="110" y1="110" x2="188" y2="110" stroke="#00f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
                   <!-- Outer Arrowhead / Pointer Pip at the arc -->
-                  <circle cx="188" cy="110" r="4.5" fill="#00f2fe" filter="url(#gGlow)"/>
+                  <circle class="needle-pip" cx="188" cy="110" r="4.5" fill="#00f2fe" filter="url(#gGlow)"/>
                   <circle cx="188" cy="110" r="2" fill="#ffffff"/>
                   <!-- Center Pivot Hub in its proper place! -->
-                  <circle cx="110" cy="110" r="6" fill="#00f2fe" filter="url(#gGlow)"/>
-                  <circle cx="110" cy="110" r="3" fill="#040710"/>
+                  <circle class="needle-hub-outer" cx="110" cy="110" r="6" fill="#00f2fe" filter="url(#gGlow)"/>
+                  <circle class="needle-hub-inner" cx="110" cy="110" r="3" fill="#040710"/>
                 </g>
               </svg>
 
@@ -705,7 +894,7 @@
               <div class="absolute inset-0 flex flex-col items-center justify-between text-center pointer-events-none py-6">
                 <!-- Upper Block: Gas Level Label & Large Digital ADC Readout -->
                 <div class="flex flex-col items-center" style="margin-top: 4px;">
-                  <span class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
+                  <span id="dialGasLabel" class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
                   <div class="flex items-baseline gap-1 mt-0.5">
                     <span id="speedDialValue" class="text-3xl font-extrabold font-mono" style="color:#00f2fe;text-shadow:0 0 16px rgba(0,242,254,0.65);">410</span>
                     <span class="text-[11px] font-mono font-bold text-cyan-400">ADC</span>
@@ -722,9 +911,9 @@
 
             <!-- Gauge Scale Min / Live / Max -->
             <div class="flex items-center justify-between w-52 text-[10px] font-mono text-slate-400 -mt-1 px-1">
-              <span>0</span>
-              <span class="text-cyan-400 flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>LIVE</span>
-              <span>4095</span>
+              <span class="needle-scale-label">0</span>
+              <span class="text-cyan-400 flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span><span id="scaleLiveText">LIVE</span></span>
+              <span class="needle-scale-label">4095</span>
             </div>
           </div>
 
@@ -733,31 +922,31 @@
           <div class="grid grid-cols-2 gap-3 w-full md:w-7/12">
             <div class="hud-subcard rounded-xl p-3.5">
               <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Gabès Edge Ping
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="diagPingLabel">Gabès Edge Ping</span>
               </div>
               <div class="text-2xl font-bold font-mono text-white">16<span class="text-xs text-slate-400 ml-1">ms</span></div>
-              <div class="text-[10px] text-slate-500 font-mono mt-0.5">Secteur Chott Esselem</div>
+              <div id="diagPingSub" class="text-[10px] text-slate-500 font-mono mt-0.5">Secteur Chott Esselem</div>
             </div>
             <div class="hud-subcard rounded-xl p-3.5">
               <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Jitter
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span><span id="diagJitterLabel">Jitter</span>
               </div>
               <div class="text-2xl font-bold font-mono text-white">1.8<span class="text-xs text-slate-400 ml-1">ms</span></div>
-              <div class="text-[10px] text-slate-500 font-mono mt-0.5">ESP32 Hardware Clock</div>
+              <div id="diagJitterSub" class="text-[10px] text-slate-500 font-mono mt-0.5">ESP32 Hardware Clock</div>
             </div>
             <div class="hud-subcard rounded-xl p-3.5">
               <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Packet Delivery
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="diagDeliveryLabel">Packet Delivery</span>
               </div>
               <div class="text-2xl font-bold font-mono" style="color:#00e599;">99.8<span class="text-xs text-slate-400 ml-1">%</span></div>
-              <div class="text-[10px] text-slate-500 font-mono mt-0.5">MQTT Cloud QoS 1</div>
+              <div id="diagDeliverySub" class="text-[10px] text-slate-500 font-mono mt-0.5">MQTT Cloud QoS 1</div>
             </div>
             <div class="hud-subcard rounded-xl p-3.5">
               <div class="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-sky-400"></span>Radio RSSI
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span><span id="diagRssiLabel">Radio RSSI</span>
               </div>
               <div class="text-2xl font-bold font-mono" style="color:#00f2fe;">-84<span class="text-xs text-slate-400 ml-1">dBm</span></div>
-              <div class="text-[10px] text-slate-500 font-mono mt-0.5">LoRa 868MHz Gateway</div>
+              <div id="diagRssiSub" class="text-[10px] text-slate-500 font-mono mt-0.5">LoRa 868MHz Gateway</div>
             </div>
           </div>
         </div>
@@ -821,20 +1010,20 @@
       <!-- Node Hardware Health & Radio Diagnostics (Section 4.5 of Report) -->
       <div class="hud-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
         <div class="flex items-center gap-2">
-          <span class="text-slate-300 font-semibold">Node Hardware:</span>
+          <span id="lblHwNode" class="text-slate-300 font-semibold">Node Hardware:</span>
           <span class="text-sky-400">ESP32 DevKit-C</span>
         </div>
         <div class="flex items-center gap-2">
-          <span>Battery:</span>
+          <span id="lblHwBatt">Battery:</span>
           <span class="text-emerald-400 font-bold">3.28V (LiFePO4 94%)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span>Radio:</span>
+          <span id="lblHwRadio">Radio:</span>
           <span class="text-slate-300">LoRaWAN EU868</span>
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">-84 dBm</span>
         </div>
         <div class="flex items-center gap-2">
-          <span>Backhaul:</span>
+          <span id="lblHwBackhaul">Backhaul:</span>
           <span class="text-emerald-400 font-semibold">GSM / 4G Active</span>
         </div>
       </div>
@@ -923,7 +1112,7 @@
                 </div>
               </div>
               <button onclick="dispatchSingle('inst1', 'Chott Esselem Primary School')" id="inst1_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst1_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
+                <span id="inst1_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span class="inst-dispatch-text">Dispatch</span></span>
               </button>
             </div>
 
@@ -937,7 +1126,7 @@
                 </div>
               </div>
               <button onclick="dispatchSingle('inst2', 'Ghannouch Secondary School')" id="inst2_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst2_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
+                <span id="inst2_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span class="inst-dispatch-text">Dispatch</span></span>
               </button>
             </div>
 
@@ -951,7 +1140,7 @@
                 </div>
               </div>
               <button onclick="dispatchSingle('inst3', 'Lycée Technique de Gabès')" id="inst3_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst3_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
+                <span id="inst3_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span class="inst-dispatch-text">Dispatch</span></span>
               </button>
             </div>
 
@@ -965,7 +1154,7 @@
                 </div>
               </div>
               <button onclick="dispatchSingle('inst4', 'Centre de Santé Ghannouch')" id="inst4_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst4_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
+                <span id="inst4_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span class="inst-dispatch-text">Dispatch</span></span>
               </button>
             </div>
 
@@ -979,7 +1168,7 @@
                 </div>
               </div>
               <button onclick="dispatchSingle('inst5', 'Hôpital Régional de Gabès')" id="inst5_btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700 transition shrink-0">
-                <span id="inst5_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dispatch</span>
+                <span id="inst5_status"><svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.46 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.37 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.1 6.1l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span class="inst-dispatch-text">Dispatch</span></span>
               </button>
             </div>
 
@@ -998,25 +1187,27 @@
     // -------------------------------------------------------------
     // 1. Multi-Language Dictionary (EN / FR / AR)
     // -------------------------------------------------------------
+    
     const translations = {
       en: {
+        dir: 'ltr',
         subtitle: "Gabès Industrial Complex • Zone 01 (Chott Esselem Sector)",
         gisTitle: "Interactive GIS Dispersion & Sensor Grid Map",
+        gpsFix: "GPS FIX (8 SATS)",
+        mapLayerSat: "Real Satellite",
+        mapLayerStreet: "Street View",
         votingTitle: "Two-Node Confirmation:",
         votingDesc: "Alarm requires 2 Sentinel nodes OR 1 Reference node in 60s window.",
         simNode2: "Simulate Node 2 Leak",
         simNode2Active: "Node 2: LEAK ACTIVE",
-        metricRaw: "Gas Concentration",
-        metricBaseline: "Adaptive Baseline",
-        metricBaselineDesc: "Temp/RH Drift Corrected",
-        metricExcess: "Toxic Delta",
-        metricExcessDesc: "Excess above normal threshold",
-        metricState: "Node Edge State",
-        timerLabel: "Time to Alert",
-        timerTarget: "Target: < 2 minutes (R2/R3)",
-        mobileTitle: "Emergency Broadcast",
-        btnSchool: "School Alert",
-        btnClinic: "Clinic Alert",
+        testCrash: "Test Sensor Crash",
+        testCrashRestore: "Restore Sensor 1",
+        center: "Center",
+        dialGas: "GAS LEVEL",
+        scaleLive: "LIVE",
+        badgeStandby: "SYSTEM STANDBY",
+        badgeAlarm: "CRITICAL ALARM",
+        badgeWatch: "WATCH ADVISORY",
         normalHeading: "Sector B: Air Quality Safe",
         normalBody: "Continuous screening active. No hazardous gas release detected near residential boundaries.",
         watchHeading: "Sector B: Pre-Alert Advisory",
@@ -1025,28 +1216,81 @@
         alarmBody: "Multi-sensor confirmation threshold exceeded. Immediate shelter-in-place instructions dispatched.",
         ackBtn: "Acknowledge Alert (ONPC)",
         ackBtnDone: "✓ Acknowledged by ONPC Officer",
-        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
-        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
-        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+        timerLabel: "Time to Alert",
+        timerTarget: "Target: < 2 minutes (R2/R3)",
+        mobileTitle: "Citizen Emergency Broadcast",
+        smsEmpty: "[Standby] No emergency messages dispatched.",
+        targetsHeading: "Priority Broadcast Targets",
+        registeredHubs: "5 Registered Hubs",
+        blastAll: "Blast Alert to All Schools & Hospitals",
+        dispatch: "Dispatch",
+        dispatchDone: "Sent",
+        diagPing: "Gabès Edge Ping",
+        diagPingSub: "Secteur Chott Esselem",
+        diagJitter: "Jitter",
+        diagJitterSub: "ESP32 Hardware Clock",
+        diagDelivery: "Packet Delivery",
+        diagDeliverySub: "MQTT Cloud QoS 1",
+        diagRssi: "Radio RSSI",
+        diagRssiSub: "LoRa 868MHz Gateway",
+        metricRaw: "Gas Concentration",
+        metricBaseline: "Adaptive Baseline",
+        metricBaselineDesc: "Temp/RH Drift Corrected",
+        metricExcess: "Toxic Delta",
+        metricExcessDesc: "Excess above normal threshold",
+        metricState: "Node Edge State",
+        hwNode: "Node Hardware:",
+        hwBatt: "Battery:",
+        hwRadio: "Radio:",
+        hwBackhaul: "Backhaul:",
+        tickerHtml: `
+          <span class="text-slate-400">Target:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Gas Level:</span> <span class="text-cyan-400 font-bold ml-1" id="tickerGas">410 ADC (98 ppm eq)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Threat Status:</span> <span class="text-emerald-400 font-bold ml-1" id="tickerStatus">AIR SAFE (NORMAL)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Sector:</span> <span class="text-white font-semibold ml-1">Gabès Chott Esselem Zone 01</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Orbits / cycle:</span> <span class="text-emerald-400 font-bold ml-1">~2.005</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Operator:</span> <span class="text-amber-400 font-bold ml-1">ToxAlert Ground Command</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Civilian accuracy:</span> <span class="text-emerald-400 font-bold ml-1">~1.2 m</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">GPS Constellation:</span> <span class="text-sky-400 font-bold ml-1">8 SATS (3D FIX)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Coordinates:</span> <span class="text-slate-200 ml-1">33.9145° N, 10.0880° E</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Radio Link:</span> <span class="text-emerald-400 font-bold ml-1">LoRa 868MHz (-84 dBm)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Battery:</span> <span class="text-emerald-400 font-bold ml-1">LiFePO4 3.28V (94%)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Two-Node SLA:</span> <span class="text-purple-400 font-bold ml-1">&lt; 60s Auto-Dispatch</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Civil Protection:</span> <span class="text-emerald-400 font-bold ml-1">ONPC Gabès Armed</span>
+          <span class="ticker-dot"></span>
+        `
       },
       fr: {
+        dir: 'ltr',
         subtitle: "Complexe Industriel de Gabès • Zone 01 (Secteur Chott Esselem)",
         gisTitle: "Carte SIG Interactive de Dispersion et Réseau de Capteurs",
+        gpsFix: "FIX GPS (8 SATS)",
+        mapLayerSat: "Satellite Réel",
+        mapLayerStreet: "Plan des Rues",
         votingTitle: "Règle de Confirmation (2 Nœuds):",
         votingDesc: "L'alarme requiert 2 Sentinelles OU 1 Nœud de Référence en 60s.",
         simNode2: "Simuler Fuite Nœud 2",
         simNode2Active: "Nœud 2 : FUITE ACTIVE",
-        metricRaw: "Concentration de Gaz",
-        metricBaseline: "Ligne de Base Adaptative",
-        metricBaselineDesc: "Compensée en T° et Humidité",
-        metricExcess: "Delta Toxique",
-        metricExcessDesc: "Excès au-dessus de la ligne normale",
-        metricState: "État Décisionnel Nœud",
-        timerLabel: "Délai d'Alerte",
-        timerTarget: "Objectif : < 2 minutes (R2/R3)",
-        mobileTitle: "Diffusion d'Urgence",
-        btnSchool: "Alerter École",
-        btnClinic: "Alerter Clinique",
+        testCrash: "Tester Panne Capteur",
+        testCrashRestore: "Rétablir Capteur 1",
+        center: "Centrer",
+        dialGas: "NIVEAU DE GAZ",
+        scaleLive: "EN DIRECT",
+        badgeStandby: "SYSTÈME EN VEILLE",
+        badgeAlarm: "ALARME CRITIQUE",
+        badgeWatch: "PRÉ-ALERTE VIGILANCE",
         normalHeading: "Secteur B : Qualité de l'Air Normale",
         normalBody: "Surveillance continue active. Aucun rejet dangereux détecté près des zones habitées.",
         watchHeading: "Secteur B : Pré-Alerte (Vigilance)",
@@ -1055,86 +1299,304 @@
         alarmBody: "Seuil multi-capteurs franchi. Consignes de confinement immédiat envoyées à la population.",
         ackBtn: "Acquitter l'Alerte (ONPC)",
         ackBtnDone: "✓ Acquitté par l'Officier ONPC",
-        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
-        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
-        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+        timerLabel: "Délai d'Alerte",
+        timerTarget: "Objectif : < 2 minutes (R2/R3)",
+        mobileTitle: "Diffusion d'Urgence Citoyenne",
+        smsEmpty: "[Veille] Aucun message d'urgence diffusé.",
+        targetsHeading: "Cibles Prioritaires de Diffusion",
+        registeredHubs: "5 Établissements Enregistrés",
+        blastAll: "Déclencher Alerte Générale (Écoles & Hôpitaux)",
+        dispatch: "Alerter",
+        dispatchDone: "Envoyé",
+        diagPing: "Ping Nœud Gabès",
+        diagPingSub: "Secteur Chott Esselem",
+        diagJitter: "Gigue Horloge",
+        diagJitterSub: "Horloge ESP32",
+        diagDelivery: "Livraison Paquets",
+        diagDeliverySub: "Cloud MQTT QoS 1",
+        diagRssi: "Signal Radio",
+        diagRssiSub: "Passerelle LoRa 868MHz",
+        metricRaw: "Concentration de Gaz",
+        metricBaseline: "Ligne de Base Adaptative",
+        metricBaselineDesc: "Compensée en T° et Humidité",
+        metricExcess: "Delta Toxique",
+        metricExcessDesc: "Excès au-dessus de la ligne normale",
+        metricState: "État Décisionnel Nœud",
+        hwNode: "Matériel Nœud :",
+        hwBatt: "Batterie :",
+        hwRadio: "Radio :",
+        hwBackhaul: "Réseau :",
+        tickerHtml: `
+          <span class="text-slate-400">Cible :</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Niveau de Gaz :</span> <span class="text-cyan-400 font-bold ml-1" id="tickerGas">410 ADC (98 ppm eq)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">État Menace :</span> <span class="text-emerald-400 font-bold ml-1" id="tickerStatus">AIR SÛR (NORMAL)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Secteur :</span> <span class="text-white font-semibold ml-1">Zone Industrielle de Gabès • Chott Esselem</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Orbites / cycle :</span> <span class="text-emerald-400 font-bold ml-1">~2.005</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Opérateur :</span> <span class="text-amber-400 font-bold ml-1">Commandement ToxAlert Gabès</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Précision civile :</span> <span class="text-emerald-400 font-bold ml-1">~1.2 m</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Constellation GPS :</span> <span class="text-sky-400 font-bold ml-1">8 SATS (FIX 3D)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Coordonnées :</span> <span class="text-slate-200 ml-1">33.9145° N, 10.0880° E</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Liaison Radio :</span> <span class="text-emerald-400 font-bold ml-1">LoRa 868MHz (-84 dBm)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Batterie :</span> <span class="text-emerald-400 font-bold ml-1">LiFePO4 3.28V (94%)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">SLA 2-Nœuds :</span> <span class="text-purple-400 font-bold ml-1">&lt; 60s Télé-Alerte</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">Protection Civile :</span> <span class="text-emerald-400 font-bold ml-1">ONPC Gabès Prête</span>
+          <span class="ticker-dot"></span>
+        `
       },
       ar: {
+        dir: 'rtl',
         subtitle: "المركب الصناعي بقابس • المنطقة 01 (حي شط السلام)",
         gisTitle: "الخارطة الجغرافية التفاعلية لرصد انتشار الغاز والمستشعرات",
+        gpsFix: "تثبيت GPS (8 أقمار)",
+        mapLayerSat: "قمر صناعي حقيقي",
+        mapLayerStreet: "خريطة الشوارع",
         votingTitle: "قاعدة التثبت الثنائي:",
         votingDesc: "يتطلب الإنذار موافقة مستشعرين اثنين أو مستشعر مرجعي خلال 60 ثانية.",
         simNode2: "محاكاة تسرب بالمستشعر 2",
         simNode2Active: "المستشعر 2: تسرب نشط!",
+        testCrash: "اختبار تعطل الحساس",
+        testCrashRestore: "إعادة تشغيل المستشعر 1",
+        center: "توسيط الخريطة",
+        dialGas: "مستوى تركيز الغاز",
+        scaleLive: "مباشر",
+        badgeStandby: "النظام في وضع الاستعداد",
+        badgeAlarm: "إنذار حرج: تسرب مؤكد",
+        badgeWatch: "تنبيه استباقي: مراقبة",
+        normalHeading: "القطاع ب: جودة الهواء طبيعية وآمنة",
+        normalBody: "المراقبة المستمرة نشطة. لم يتم رصد أي انبعاثات غازية خطرة قرب المناطق السكنية.",
+        watchHeading: "القطاع ب: تنبيه استباقي (مراقبة مشددة)",
+        watchBody: "تم رصد ارتفاع في تركيز الغاز. تم تفعيل نظام الفحص السريع على المستشعرات المجاورة.",
+        alarmHeading: "القطاع ب: تم تأكيد تسرب غاز سام (SO2)",
+        alarmBody: "تجاوزت القراءات عتبة الخطر بتأكيد متعدد. تم إرسال تعليمات البقاء في المنازل للمتساكنين.",
+        ackBtn: "تأكيد واستلام الإشعار (الحماية المدنية)",
+        ackBtnDone: "✓ تم تأكيد البلاغ من ضابط الحماية المدنية",
+        timerLabel: "وقت إصدار الإنذار",
+        timerTarget: "الهدف: أقل من دقيقتين",
+        mobileTitle: "البث الطارئ للمواطنين",
+        smsEmpty: "[وضع الاستعداد] لم يتم إرسال أي رسائل طوارئ.",
+        targetsHeading: "وجهات البث ذات الأولوية",
+        registeredHubs: "5 مراكز مسجلة",
+        blastAll: "إطلاق الإنذار لجميع المدارس والمستشفيات",
+        dispatch: "اتصال / إرسال",
+        dispatchDone: "تم الإرسال",
+        diagPing: "استجابة خادم قابس",
+        diagPingSub: "محطة قطاع شط السلام",
+        diagJitter: "تفاوت التوقيت (جيتر)",
+        diagJitterSub: "ساعة عتاد ESP32",
+        diagDelivery: "نسبة تسليم الحزم",
+        diagDeliverySub: "سحابة MQTT QoS 1",
+        diagRssi: "إشارة الراديو",
+        diagRssiSub: "بوابة LoRa 868MHz",
         metricRaw: "تركيز الغاز الخام",
         metricBaseline: "المستوى المرجعي المتكيف",
         metricBaselineDesc: "معدّل آلياً حسب الحرارة والرطوبة",
         metricExcess: "الفارق السام المرتفع",
         metricExcessDesc: "الزيادة فوق المستوى الآمن",
         metricState: "حالة المستشعر الحالية",
-        timerLabel: "وقت إصدار الإنذار",
-        timerTarget: "الهدف: أقل من دقيقتين",
-        mobileTitle: "البث الطارئ للمواطنين",
-        btnSchool: "اتصال بالمدرسة",
-        btnClinic: "اتصال بالمستوصف",
-        normalHeading: "القطاع ب: جودة الهواء طبيعية",
-        normalBody: "المراقبة المستمرة نشطة. لم يتم رصد أي انبعاثات غازية خطرة قرب المناطق السكنية.",
-        watchHeading: "القطاع ب: تنبيه استباقي (مراقبة)",
-        watchBody: "تم رصد ارتفاع في تركيز الغاز. تم تفعيل نظام الفحص السريع على المستشعرات المجاورة.",
-        alarmHeading: "القطاع ب: تم تأكيد تسرب غاز سام (ثاني أكسيد الكبريت)",
-        alarmBody: "تجاوزت القراءات عتبة الخطر بتأكيد متعدد. تم إرسال تعليمات البقاء في المنازل للمتساكنين.",
-        ackBtn: "تأكيد واستلام الإشعار (الحماية المدنية)",
-        ackBtnDone: "✓ تم تأكيد البلاغ من ضابط الحماية المدنية",
-        frSmsText: "ALERTE : Fuite de gaz toxique détectée près de votre zone. Fermez portes et fenêtres, restez à l'intérieur. Protection Civile informée.",
-        arSmsText: "تنبيه: تم رصد تسرب غاز سام قرب منطقتكم. أغلقوا الأبواب والنوافذ وابقوا في الداخل. تم إعلام الحماية المدنية.",
-        enSmsText: "ALERT: Toxic gas leak detected near your area. Close doors and windows, stay indoors. Civil Protection informed."
+        hwNode: "عتاد المستشعر:",
+        hwBatt: "البطارية:",
+        hwRadio: "الراديو:",
+        hwBackhaul: "شبكة النقل:",
+        tickerHtml: `
+          <span class="text-slate-400">الهدف:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">مستوى الغاز:</span> <span class="text-cyan-400 font-bold ml-1" id="tickerGas">410 ADC (98 جزء بالمليون)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">حالة التهديد:</span> <span class="text-emerald-400 font-bold ml-1" id="tickerStatus">الهواء آمن (طبيعي)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">القطاع:</span> <span class="text-white font-semibold ml-1">المنطقة الصناعية بقابس • شط السلام</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">الدورات:</span> <span class="text-emerald-400 font-bold ml-1">~2.005</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">المشغل:</span> <span class="text-amber-400 font-bold ml-1">قيادة منظومة توكس أليرت</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">دقة الموقع:</span> <span class="text-emerald-400 font-bold ml-1">~1.2 م</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">أقمار GPS:</span> <span class="text-sky-400 font-bold ml-1">8 أقمار (تثبيت 3D)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">الإحداثيات:</span> <span class="text-slate-200 ml-1">33.9145° ش، 10.0880° ق</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">رابط الراديو:</span> <span class="text-emerald-400 font-bold ml-1">LoRa 868MHz (-84 dBm)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">البطارية:</span> <span class="text-emerald-400 font-bold ml-1">LiFePO4 3.28V (94%)</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">سرعة التأكيد:</span> <span class="text-purple-400 font-bold ml-1">&lt; 60 ثانية بث آلي</span>
+          <span class="ticker-dot"></span>
+          <span class="text-slate-400">الحماية المدنية:</span> <span class="text-emerald-400 font-bold ml-1">وحدات قابس على أهبة الاستعداد</span>
+          <span class="ticker-dot"></span>
+        `
       }
     };
 
-    let currentLang = 'en';
+    let currentLang = "en";
 
+    
     function setLanguage(lang) {
       currentLang = lang;
       const t = translations[lang];
 
-      // Update active button styling
+      // Update document direction and typography for natural Arabic RTL
+      if (t.dir === 'rtl') {
+        document.documentElement.dir = 'rtl';
+        document.body.classList.add('font-ar');
+      } else {
+        document.documentElement.dir = 'ltr';
+        document.body.classList.remove('font-ar');
+      }
+
+      // Update active language switcher buttons
       ['En', 'Fr', 'Ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l);
-        if (l.toLowerCase() === lang) {
-          btn.className = "px-2.5 py-1 rounded bg-sky-500 text-white transition";
-        } else {
-          btn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition";
+        if (btn) {
+          if (l.toLowerCase() === lang) {
+            btn.className = "px-2.5 py-1 rounded bg-sky-500 text-white font-bold transition shadow-sm";
+          } else {
+            btn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition";
+          }
         }
       });
 
-      // Update text elements
-      document.getElementById('headerSubtitle').innerHTML = `<span>${t.subtitle}</span>`;
-      document.getElementById('gisHeaderTitle').textContent = t.gisTitle;
-      document.getElementById('votingRuleTitle').textContent = t.votingTitle;
-      document.getElementById('votingRuleDesc').textContent = t.votingDesc;
-      document.getElementById('btnSimNode2Text').textContent = node2Simulated ? t.simNode2Active : t.simNode2;
-      document.getElementById('metricTitleRaw').textContent = t.metricRaw;
-      document.getElementById('metricTitleBaseline').textContent = t.metricBaseline;
-      document.getElementById('metricBaselineDesc').textContent = t.metricBaselineDesc;
-      document.getElementById('metricTitleExcess').textContent = t.metricExcess;
-      document.getElementById('metricExcessDesc').textContent = t.metricExcessDesc;
-      document.getElementById('metricTitleStatus').textContent = t.metricState;
-      document.getElementById('timerLabel').textContent = t.timerLabel;
-      document.getElementById('timerTarget').textContent = t.timerTarget;
-      document.getElementById('mobileTitle').textContent = t.mobileTitle;
-      document.getElementById('btnSchoolText').textContent = t.btnSchool;
-      document.getElementById('btnClinicText').textContent = t.btnClinic;
+      // Header & Ticker
+      const elHeaderSub = document.getElementById('headerSubtitle');
+      if (elHeaderSub) elHeaderSub.innerHTML = '<span>' + t.subtitle + '</span>';
+
+      const tickerMove = document.querySelector('.orbital-ticker-move');
+      if (tickerMove) {
+        // Double it for smooth continuous marquee loop
+        tickerMove.innerHTML = t.tickerHtml + t.tickerHtml;
+      }
+
+      // Map Card
+      const elGisTitle = document.getElementById('gisHeaderTitle');
+      if (elGisTitle) elGisTitle.textContent = t.gisTitle;
+
+      const elGpsFix = document.getElementById('gpsFixBadge');
+      if (elGpsFix) elGpsFix.textContent = t.gpsFix;
+
+      const elMapLayerText = document.getElementById('mapLayerBtnText');
+      if (elMapLayerText) elMapLayerText.textContent = isSatellite ? t.mapLayerSat : t.mapLayerStreet;
+
+      const elVotingTitle = document.getElementById('votingRuleTitle');
+      if (elVotingTitle) elVotingTitle.textContent = t.votingTitle;
+
+      const elVotingDesc = document.getElementById('votingRuleDesc');
+      if (elVotingDesc) elVotingDesc.textContent = t.votingDesc;
+
+      const elSimNode2 = document.getElementById('btnSimNode2Text');
+      if (elSimNode2) elSimNode2.textContent = node2Simulated ? t.simNode2Active : t.simNode2;
+
+      const elTestCrash = document.getElementById('btnTestCrashText');
+      if (elTestCrash) elTestCrash.textContent = isNode1SimCrashed ? t.testCrashRestore : t.testCrash;
+
+      const elBtnCenter = document.getElementById('btnCenterText');
+      if (elBtnCenter) elBtnCenter.textContent = t.center;
+
+      // Speedometer Dial & Telemetry Diagnostics
+      const elDialGas = document.getElementById('dialGasLabel');
+      if (elDialGas) elDialGas.textContent = t.dialGas;
+
+      const elScaleLive = document.getElementById('scaleLiveText');
+      if (elScaleLive) elScaleLive.textContent = t.scaleLive;
+
+      const elDiagPing = document.getElementById('diagPingLabel');
+      if (elDiagPing) elDiagPing.textContent = t.diagPing;
+      const elDiagPingSub = document.getElementById('diagPingSub');
+      if (elDiagPingSub) elDiagPingSub.textContent = t.diagPingSub;
+
+      const elDiagJitter = document.getElementById('diagJitterLabel');
+      if (elDiagJitter) elDiagJitter.textContent = t.diagJitter;
+      const elDiagJitterSub = document.getElementById('diagJitterSub');
+      if (elDiagJitterSub) elDiagJitterSub.textContent = t.diagJitterSub;
+
+      const elDiagDelivery = document.getElementById('diagDeliveryLabel');
+      if (elDiagDelivery) elDiagDelivery.textContent = t.diagDelivery;
+      const elDiagDeliverySub = document.getElementById('diagDeliverySub');
+      if (elDiagDeliverySub) elDiagDeliverySub.textContent = t.diagDeliverySub;
+
+      const elDiagRssi = document.getElementById('diagRssiLabel');
+      if (elDiagRssi) elDiagRssi.textContent = t.diagRssi;
+      const elDiagRssiSub = document.getElementById('diagRssiSub');
+      if (elDiagRssiSub) elDiagRssiSub.textContent = t.diagRssiSub;
+
+      // Telemetry Strip
+      const elMetricRaw = document.getElementById('metricTitleRaw');
+      if (elMetricRaw) elMetricRaw.textContent = t.metricRaw;
+      const elMetricBase = document.getElementById('metricTitleBaseline');
+      if (elMetricBase) elMetricBase.textContent = t.metricBaseline;
+      const elMetricBaseDesc = document.getElementById('metricBaselineDesc');
+      if (elMetricBaseDesc) elMetricBaseDesc.textContent = t.metricBaselineDesc;
+      const elMetricExcess = document.getElementById('metricTitleExcess');
+      if (elMetricExcess) elMetricExcess.textContent = t.metricExcess;
+      const elMetricExcessDesc = document.getElementById('metricExcessDesc');
+      if (elMetricExcessDesc) elMetricExcessDesc.textContent = t.metricExcessDesc;
+      const elMetricState = document.getElementById('metricTitleStatus');
+      if (elMetricState) elMetricState.textContent = t.metricState;
+
+      // Hardware Strip
+      const elHwNode = document.getElementById('lblHwNode');
+      if (elHwNode) elHwNode.textContent = t.hwNode;
+      const elHwBatt = document.getElementById('lblHwBatt');
+      if (elHwBatt) elHwBatt.textContent = t.hwBatt;
+      const elHwRadio = document.getElementById('lblHwRadio');
+      if (elHwRadio) elHwRadio.textContent = t.hwRadio;
+      const elHwBackhaul = document.getElementById('lblHwBackhaul');
+      if (elHwBackhaul) elHwBackhaul.textContent = t.hwBackhaul;
+
+      // Decision Card
+      const elBadgeState = document.getElementById('badgeState');
+      if (elBadgeState) {
+        if (isAlarmActive) elBadgeState.textContent = t.badgeAlarm;
+        else elBadgeState.textContent = t.badgeStandby;
+      }
+
+      const elHeading = document.getElementById('alertHeading');
+      const elBody = document.getElementById('alertBody');
+      const elAck = document.getElementById('btnAcknowledge');
 
       if (!isAlarmActive) {
-        document.getElementById('alertHeading').textContent = t.normalHeading;
-        document.getElementById('alertBody').textContent = t.normalBody;
-        document.getElementById('btnAcknowledge').textContent = t.ackBtn;
+        if (elHeading) elHeading.textContent = t.normalHeading;
+        if (elBody) elBody.textContent = t.normalBody;
+        if (elAck) elAck.textContent = t.ackBtn;
       } else {
-        document.getElementById('alertHeading').textContent = t.alarmHeading;
-        document.getElementById('alertBody').textContent = t.alarmBody;
-        document.getElementById('btnAcknowledge').textContent = isAcknowledged ? t.ackBtnDone : t.ackBtn;
+        if (elHeading) elHeading.textContent = t.alarmHeading;
+        if (elBody) elBody.textContent = t.alarmBody;
+        if (elAck) elAck.textContent = isAcknowledged ? t.ackBtnDone : t.ackBtn;
       }
+
+      const elTimerLabel = document.getElementById('timerLabel');
+      if (elTimerLabel) elTimerLabel.textContent = t.timerLabel;
+      const elTimerTarget = document.getElementById('timerTarget');
+      if (elTimerTarget) elTimerTarget.textContent = t.timerTarget;
+
+      // Citizen Mobile Broadcast Card
+      const elMobileTitle = document.getElementById('mobileTitle');
+      if (elMobileTitle) elMobileTitle.textContent = t.mobileTitle;
+      const elSmsEmpty = document.getElementById('smsEmptyNotice');
+      if (elSmsEmpty) elSmsEmpty.textContent = t.smsEmpty;
+      const elTargetsHeading = document.getElementById('targetsHeading');
+      if (elTargetsHeading) elTargetsHeading.textContent = t.targetsHeading;
+      const elRegHubs = document.getElementById('registeredHubsCount');
+      if (elRegHubs) elRegHubs.textContent = t.registeredHubs;
+      const elBlastAll = document.getElementById('btnDispatchAllText');
+      if (elBlastAll) elBlastAll.textContent = t.blastAll;
+
+      document.querySelectorAll('.inst-dispatch-text').forEach(el => {
+        el.textContent = t.dispatch;
+      });
     }
+
 
     // -------------------------------------------------------------
     // 2. Leaflet Real GPS Satellite & GIS Tactical Map (Gabès, Tunisia)
@@ -1197,18 +1659,19 @@
 
     
     function toggleMapLayer() {
+      const t = translations[currentLang] || translations['en'];
       if (isSatellite) {
         map.removeLayer(satelliteLayer);
         map.removeLayer(labelsOverlay);
         streetMapLayer.addTo(map);
         isSatellite = false;
-        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span> <span>Street View</span>`;
+        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span> <span id="mapLayerBtnText">${t.mapLayerStreet}</span>`;
       } else {
         map.removeLayer(streetMapLayer);
         satelliteLayer.addTo(map);
         labelsOverlay.addTo(map);
         isSatellite = true;
-        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span>Real Satellite</span>`;
+        document.getElementById('mapLayerBtn').innerHTML = `<span><svg class="w-3.5 h-3.5 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5-1-1 4-4-1-1 7-3-3 7-1-1-4 4ZM9 9l6 6"/><path stroke-linecap="round" d="M14.5 9.5a5 5 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg></span> <span id="mapLayerBtnText">${t.mapLayerSat}</span>`;
       }
       applyMapTheme();
     }
@@ -1638,7 +2101,8 @@
           nodeRegistry['SENTINEL_01'].marker.setIcon(createOfflineMarker('SENTINEL_01'));
         }
         if (btn) btn.className = "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-red-600/30";
-        if (btnText) btnText.textContent = "Restore Sensor 1";
+        const t = translations[currentLang] || translations['en'];
+        if (btnText) btnText.textContent = t.testCrashRestore;
       } else {
         nodeRegistry['SENTINEL_01'].online = true;
         nodeRegistry['SENTINEL_01'].lastSeen = Date.now();
@@ -1647,7 +2111,8 @@
           nodeRegistry['SENTINEL_01'].marker.setIcon(createPulseMarker('sky', 'Sentinel-01'));
         }
         if (btn) btn.className = "px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm";
-        if (btnText) btnText.textContent = "Test Sensor Crash";
+        const t2 = translations[currentLang] || translations['en'];
+        if (btnText) btnText.textContent = t2.testCrash;
       }
     }
 
@@ -2043,75 +2508,7 @@
   });
 
 
-  // ── 4. Tactical Radar Sweep Overlay for GIS Map ──
-  (function initMapRadarOverlay() {
-    const sc = document.createElement('canvas');
-    sc.id = 'scanRingCanvas';
-    sc.style.cssText = 'position:fixed;pointer-events:none;z-index:450;border-radius:16px;opacity:0;transition:opacity 0.5s ease;';
-    document.body.appendChild(sc);
-    let ang = 0;
-
-    function positionOverMap() {
-      const mapEl = document.getElementById('tacticalMap');
-      if (!mapEl) return;
-      const r = mapEl.getBoundingClientRect();
-      sc.style.left = r.left + 'px';
-      sc.style.top = r.top + 'px';
-      sc.style.width = r.width + 'px';
-      sc.style.height = r.height + 'px';
-      sc.width = Math.round(r.width) || 600;
-      sc.height = Math.round(r.height) || 380;
-      sc.style.opacity = r.width > 0 ? '1' : '0';
-    }
-
-    positionOverMap();
-    window.addEventListener('resize', positionOverMap);
-    window.addEventListener('scroll', positionOverMap);
-
-    function draw() {
-      positionOverMap();
-      const ctx = sc.getContext('2d');
-      const W = sc.width, H = sc.height, cx = W / 2, cy = H / 2;
-      ctx.clearRect(0, 0, W, H);
-
-      // Range rings
-      [W * 0.18, W * 0.32].forEach((r, i) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, 6.28);
-        ctx.strokeStyle = i ? 'rgba(0, 114, 255, 0.08)' : 'rgba(0, 242, 254, 0.12)';
-        ctx.setLineDash(i ? [4, 10] : [6, 14]);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
-
-      // Rotating sweep line
-      ang = (ang + 0.008) % (Math.PI * 2);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(ang);
-      const g = ctx.createLinearGradient(0, 0, W * 0.32, 0);
-      g.addColorStop(0, 'rgba(0, 242, 254, 0)');
-      g.addColorStop(0.6, 'rgba(0, 242, 254, 0.08)');
-      g.addColorStop(1, 'rgba(0, 242, 254, 0)');
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, W * 0.32, 0, Math.PI * 0.5);
-      ctx.closePath();
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(W * 0.32, 0);
-      ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
+  // Tactical radar overlay removed as requested — GPS map is 100% crystal clear.
 
   
   // ── 5. Speedtest Dial Animator (True Center Pivot & Exact Arc Synchronization) ──
