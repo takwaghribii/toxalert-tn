@@ -173,6 +173,42 @@
       filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(115%);
     }
   
+    
+    /* OrbitalRadar.com Live Telemetry Ticker Marquee */
+    .orbital-ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      width: 100%;
+      background: rgba(3, 6, 16, 0.92);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: 9999px;
+      padding: 8px 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(0, 242, 254, 0.08);
+      backdrop-filter: blur(20px);
+    }
+    .orbital-ticker-move {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      animation: orbitalTickerAnim 32s linear infinite;
+    }
+    .orbital-ticker-wrap:hover .orbital-ticker-move {
+      animation-play-state: paused;
+    }
+    @keyframes orbitalTickerAnim {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-dot {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0, 242, 254, 0.6);
+      margin: 0 14px;
+    }
+
     /* ══ SPEEDTEST PURE BLACK THEME & OUTLIER SPRING PHYSICS ══ */
     body.theme-dark {
       background-color: #000000 !important;
@@ -452,6 +488,70 @@
   </header>
 
   <!-- Main Content Layout -->
+  
+  <!-- OrbitalRadar.com Moving Telemetry Banner -->
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 pt-3 pb-1">
+    <div class="orbital-ticker-wrap">
+      <div class="orbital-ticker-move font-mono text-[11px] text-slate-300">
+        <!-- Sequence 1 -->
+        <span class="text-slate-400">Target:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Gas Level:</span> <span class="text-cyan-400 font-bold ml-1" id="tickerGas">410 ADC (98 ppm eq)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Threat Status:</span> <span class="text-emerald-400 font-bold ml-1" id="tickerStatus">AIR SAFE (NORMAL)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Sector:</span> <span class="text-white font-semibold ml-1">Gabès Chott Esselem Zone 01</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Orbits / cycle:</span> <span class="text-emerald-400 font-bold ml-1">~2.005</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Operator:</span> <span class="text-amber-400 font-bold ml-1">ToxAlert Ground Command</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Civilian accuracy:</span> <span class="text-emerald-400 font-bold ml-1">~1.2 m</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">GPS Constellation:</span> <span class="text-sky-400 font-bold ml-1">8 SATS (3D FIX)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Coordinates:</span> <span class="text-slate-200 ml-1">33.9145° N, 10.0880° E</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Radio Link:</span> <span class="text-emerald-400 font-bold ml-1">LoRa 868MHz (-84 dBm)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Battery:</span> <span class="text-emerald-400 font-bold ml-1">LiFePO4 3.28V (94%)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Two-Node SLA:</span> <span class="text-purple-400 font-bold ml-1">&lt; 60s Auto-Dispatch</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Civil Protection:</span> <span class="text-emerald-400 font-bold ml-1">ONPC Gabès Armed</span>
+        <span class="ticker-dot"></span>
+
+        <!-- Sequence 2 (Seamless loop duplicate) -->
+        <span class="text-slate-400">Target:</span> <span class="text-cyan-400 font-bold ml-1">SENTINEL-01</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Gas Level:</span> <span class="text-cyan-400 font-bold ml-1">410 ADC (98 ppm eq)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Threat Status:</span> <span class="text-emerald-400 font-bold ml-1">AIR SAFE (NORMAL)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Sector:</span> <span class="text-white font-semibold ml-1">Gabès Chott Esselem Zone 01</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Orbits / cycle:</span> <span class="text-emerald-400 font-bold ml-1">~2.005</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Operator:</span> <span class="text-amber-400 font-bold ml-1">ToxAlert Ground Command</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Civilian accuracy:</span> <span class="text-emerald-400 font-bold ml-1">~1.2 m</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">GPS Constellation:</span> <span class="text-sky-400 font-bold ml-1">8 SATS (3D FIX)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Coordinates:</span> <span class="text-slate-200 ml-1">33.9145° N, 10.0880° E</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Radio Link:</span> <span class="text-emerald-400 font-bold ml-1">LoRa 868MHz (-84 dBm)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Battery:</span> <span class="text-emerald-400 font-bold ml-1">LiFePO4 3.28V (94%)</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Two-Node SLA:</span> <span class="text-purple-400 font-bold ml-1">&lt; 60s Auto-Dispatch</span>
+        <span class="ticker-dot"></span>
+        <span class="text-slate-400">Civil Protection:</span> <span class="text-emerald-400 font-bold ml-1">ONPC Gabès Armed</span>
+        <span class="ticker-dot"></span>
+      </div>
+    </div>
+  </div>
+
   <main class="max-w-7xl mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- LEFT & CENTER: GIS Tactical Map & Live Telemetry (8 Cols) -->
@@ -520,7 +620,8 @@
         <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
         <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           
-          <!-- Circular Dial with Unblocked Radial Pointer -->
+          
+          <!-- Circular Dial with Perfect Center Pivot & Exact Arc Synchronization -->
           <div class="flex flex-col items-center w-full md:w-5/12">
             <div class="relative w-56 h-56 flex items-center justify-center">
               <svg class="w-56 h-56" viewBox="0 0 220 220">
@@ -537,7 +638,7 @@
                   </filter>
                 </defs>
 
-                <!-- Track Background (240 deg arc) -->
+                <!-- Track Background (240 deg arc, starts at 120 deg) -->
                 <circle cx="110" cy="110" r="85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"
                   stroke-dasharray="356 534" stroke-dashoffset="-89" stroke-linecap="round" transform="rotate(60 110 110)"/>
 
@@ -547,23 +648,36 @@
                   filter="url(#gGlow)" transform="rotate(60 110 110)"
                   style="transition:stroke-dasharray 0.4s cubic-bezier(0.16,1,0.3,1)"/>
 
-                <!-- Sleek Radial Pointer (Spans r=56 to r=85, NEVER enters r<56 so numbers are NEVER blocked!) -->
-                <g id="speedDialNeedle" transform="rotate(-96 110 110)" class="needle-glow" style="transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)">
-                  <line x1="110" y1="56" x2="110" y2="26" stroke="#00f2fe" stroke-width="3" stroke-linecap="round"/>
-                  <circle cx="110" cy="26" r="4.5" fill="#00f2fe" filter="url(#gGlow)"/>
-                  <circle cx="110" cy="26" r="2" fill="#ffffff"/>
+                <!-- Tactical Needle anchored at TRUE CENTER PIVOT (110, 110) -->
+                <!-- Rotates by (120 + pct * 240) deg so it aligns with sub-pixel precision to the arc tip! -->
+                <g id="speedDialNeedle" transform="rotate(144 110 110)" class="needle-glow" style="transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)">
+                  <!-- Needle Arm from pivot (110, 110) out to radius 78 (188, 110) -->
+                  <line x1="110" y1="110" x2="188" y2="110" stroke="#00f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <!-- Outer Arrowhead / Pointer Pip at the arc -->
+                  <circle cx="188" cy="110" r="4.5" fill="#00f2fe" filter="url(#gGlow)"/>
+                  <circle cx="188" cy="110" r="2" fill="#ffffff"/>
+                  <!-- Center Pivot Hub in its proper place! -->
+                  <circle cx="110" cy="110" r="6" fill="#00f2fe" filter="url(#gGlow)"/>
+                  <circle cx="110" cy="110" r="3" fill="#040710"/>
                 </g>
               </svg>
 
-              <!-- Completely Unblocked Center Readout with Speedtest Styling -->
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
-                <div class="flex items-baseline gap-1 mt-1">
-                  <span id="speedDialValue" class="text-4xl font-extrabold font-mono" style="color:#00f2fe;text-shadow:0 0 18px rgba(0,242,254,0.65);">410</span>
-                  <span class="text-xs font-mono font-bold text-cyan-400">ADC</span>
+              <!-- Crystal-Clear Readout (Positioned above & below pivot - NEVER blocked!) -->
+              <div class="absolute inset-0 flex flex-col items-center justify-between text-center pointer-events-none py-6">
+                <!-- Upper Block: Gas Level Label & Large Digital ADC Readout -->
+                <div class="flex flex-col items-center" style="margin-top: 4px;">
+                  <span class="text-[9.5px] font-mono font-bold tracking-widest text-slate-400 uppercase">GAS LEVEL</span>
+                  <div class="flex items-baseline gap-1 mt-0.5">
+                    <span id="speedDialValue" class="text-3xl font-extrabold font-mono" style="color:#00f2fe;text-shadow:0 0 16px rgba(0,242,254,0.65);">410</span>
+                    <span class="text-[11px] font-mono font-bold text-cyan-400">ADC</span>
+                  </div>
                 </div>
-                <span id="speedDialPpm" class="text-xs font-mono text-slate-300 mt-1">98 ppm eq</span>
-                <span id="speedDialBadge" class="mt-2 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
+
+                <!-- Lower Block: PPM Equiv & Status Pill Badge -->
+                <div class="flex flex-col items-center" style="margin-bottom: 2px;">
+                  <span id="speedDialPpm" class="text-[11px] font-mono text-slate-300">98 ppm eq</span>
+                  <span id="speedDialBadge" class="mt-1 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AIR SAFE</span>
+                </div>
               </div>
             </div>
 
@@ -574,6 +688,7 @@
               <span>4095</span>
             </div>
           </div>
+
 
           <!-- Speedtest Telemetry Diagnostics Grid -->
           <div class="grid grid-cols-2 gap-3 w-full md:w-7/12">
@@ -1798,7 +1913,8 @@
     render();
   })();
 
-  // ── 3. Starfield Particle Canvas ──
+  
+  // ── 3. Dynamic Cosmic Starfield & Constellation Grid (Enhanced Movement) ──
   window.addEventListener('load', function() {
     const cv = document.getElementById('bgCanvas');
     if (!cv) return;
@@ -1807,72 +1923,86 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // 400 Twinkling cosmic stars across 3 depth planes
     const stars = [];
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 400; i++) {
       stars.push({
         x: Math.random() * cv.width,
         y: Math.random() * cv.height,
-        r: Math.random() * 1.0 + 0.2,
+        r: Math.random() * 1.3 + 0.25,
         t: Math.random() * 6.28,
-        s: Math.random() * 0.02 + 0.005
+        s: Math.random() * 0.03 + 0.008,
+        c: ['rgba(255,255,255,', 'rgba(0,242,254,', 'rgba(0,114,255,', 'rgba(192,132,252,'][Math.floor(Math.random() * 4)]
       });
     }
 
+    // 38 Active moving constellation nodes with drifting vectors & connections
     const nodes = [];
-    for (let i = 0; i < 14; i++) {
+    const colors = ['#00f2fe', '#0072ff', '#00e599', '#38bdf8', '#c084fc'];
+    for (let i = 0; i < 38; i++) {
       nodes.push({
         x: Math.random() * cv.width,
         y: Math.random() * cv.height,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.4 + 0.6,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: Math.random() * 1.8 + 0.8,
         p: Math.random() * 6.28,
-        c: ['#00f2fe', '#0072ff', '#00e599'][Math.floor(Math.random() * 3)]
+        c: colors[Math.floor(Math.random() * colors.length)]
       });
     }
 
     function renderBg() {
       ctx.clearRect(0, 0, cv.width, cv.height);
+
+      // Render stars with gentle harmonic pulse
       stars.forEach(s => {
         s.t += s.s;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 6.28);
-        ctx.fillStyle = 'rgba(210, 225, 255, ' + (0.12 + 0.38 * Math.abs(Math.sin(s.t))) + ')';
+        ctx.fillStyle = s.c + (0.15 + 0.55 * Math.abs(Math.sin(s.t))) + ')';
         ctx.fill();
       });
 
+      // Update & render moving nodes
       nodes.forEach(n => {
         n.x += n.vx;
         n.y += n.vy;
         if (n.x < 0 || n.x > cv.width) n.vx *= -1;
         if (n.y < 0 || n.y > cv.height) n.vy *= -1;
-        n.p += 0.02;
+        n.p += 0.025;
+
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, 6.28);
         ctx.fillStyle = n.c;
-        ctx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(n.p));
+        ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(n.p));
+        ctx.shadowColor = n.c;
+        ctx.shadowBlur = 6;
         ctx.fill();
+        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       });
 
+      // Neural constellation links
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
           const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 140) {
+          if (d < 160) {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = 'rgba(0, 242, 254, ' + (0.08 * (1 - d / 140)) + ')';
-            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = 'rgba(0, 242, 254, ' + (0.14 * (1 - d / 160)) + ')';
+            ctx.lineWidth = 0.75;
             ctx.stroke();
           }
         }
       }
+
       requestAnimationFrame(renderBg);
     }
     renderBg();
   });
+
 
   // ── 4. Tactical Radar Sweep Overlay for GIS Map ──
   (function initMapRadarOverlay() {
@@ -1944,7 +2074,8 @@
     draw();
   })();
 
-  // ── 5. Speedtest Dial Animator (Unblocked Center & Radial Pointer) ──
+  
+  // ── 5. Speedtest Dial Animator (True Center Pivot & Exact Arc Synchronization) ──
   let _dialVal = 410, _dialFrame = null;
   function animateSpeedDial(target, baseline, state) {
     target = Math.max(0, Math.min(4095, target || 0));
@@ -1954,25 +2085,27 @@
     const ppmEl = document.getElementById('speedDialPpm');
     const badge = document.getElementById('speedDialBadge');
     const needle = document.getElementById('speedDialNeedle');
+    const tGas = document.getElementById('tickerGas');
+    const tStatus = document.getElementById('tickerStatus');
 
     if (_dialFrame) cancelAnimationFrame(_dialFrame);
 
     function step(now) {
       const p = Math.min(1, (now - t0) / dur);
-      const e = 1 - Math.pow(1 - p, 3); // Outlier cubic spring easing
+      const e = 1 - Math.pow(1 - p, 3); // Outlier spring easing
       const v = Math.round(start + (target - start) * e);
       _dialVal = v;
 
       if (valEl) valEl.textContent = v;
       const pct = v / 4095;
 
-      // Fill arc along track
+      // Fill arc along track (circumference 534, active arc length 356)
       if (arc) arc.style.strokeDasharray = (Math.max(2, pct * 356).toFixed(1)) + ' 534';
 
-      // Rotate sleek radial pointer along arc (-120 deg to +120 deg)
-      // Rotates around (110, 110) - stays at outer radius, NEVER touches center numbers!
+      // Rotate needle from true center pivot (110, 110)
+      // Exact alignment: arc starts at 120 deg, sweeps 240 deg clockwise to 360 deg
       if (needle) {
-        const angle = -120 + pct * 240;
+        const angle = 120 + pct * 240;
         needle.setAttribute('transform', 'rotate(' + angle.toFixed(1) + ' 110 110)');
       }
 
@@ -1985,16 +2118,23 @@
     _dialFrame = requestAnimationFrame(step);
 
     if (ppmEl && baseline) ppmEl.textContent = Math.round(baseline) + ' ppm eq';
+    if (tGas && baseline) tGas.textContent = target + ' ADC (' + Math.round(baseline) + ' ppm eq)';
+
     if (badge) {
       const st = {
         'ALARM': ['bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/40', 'DANGER / EVACUATE'],
         'WATCH': ['bg-amber-400 text-black', 'WATCH PRE-ALERT']
       };
       const [cls, txt] = st[state] || ['bg-emerald-500/15 text-emerald-400 border border-emerald-500/30', 'AIR SAFE'];
-      badge.className = 'mt-2 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase ' + cls;
+      badge.className = 'mt-1 px-3 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase ' + cls;
       badge.textContent = txt;
+      if (tStatus) {
+        tStatus.textContent = state === 'ALARM' ? 'ALARM / HAZARD DETECTED' : (state === 'WATCH' ? 'WATCH / ADVISORY' : 'AIR SAFE (NORMAL)');
+        tStatus.className = state === 'ALARM' ? 'text-red-400 font-bold ml-1' : (state === 'WATCH' ? 'text-amber-400 font-bold ml-1' : 'text-emerald-400 font-bold ml-1');
+      }
     }
   }
+
 
   // Hook Leaflet markers to open drawer once map is initialized
   window.addEventListener('load', function() {
