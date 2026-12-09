@@ -1,93 +1,81 @@
 # ToxAlert TN: Next-Generation Early Warning & Toxic Gas Detection System
 
 [![TSYP14 Technical Challenge](https://img.shields.io/badge/TSYP14-NEXUS%20Technical%20Challenge-blue.svg)](https://tsyp.ieee.tn/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Target: Gabès](https://img.shields.io/badge/Deployment-Gabès%2C%20Tunisia-red.svg)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Target: Gabès](https://img.shields.io/badge/Deployment-Gab%C3%A8s%2C%20Tunisia-red.svg)](#)
 [![Simulation: Wokwi](https://img.shields.io/badge/Simulation-Wokwi%20ESP32-green.svg)](https://wokwi.com)
 
-> **ToxAlert TN** is an offline-first, low-cost early-warning network for toxic industrial gas leaks ($SO_2$, $NO_2$, $CO$, and particulate smoke). Designed specifically for industrial hot-spots in Tunisia (e.g., Gabès, Sfax, Bizerte), the system provides sub-minute edge hazard detection, autonomous acoustic sirens, and trilingual SMS/voice evacuation alerts to civil protection authorities and vulnerable communities.
+> **ToxAlert TN** is an offline-first, low-cost early-warning network for toxic industrial gas leaks ($\text{SO}_2$, $\text{NO}_2$, $\text{CO}$, and particulate smoke). Designed for industrial hotspots in Tunisia (e.g., Gabès, Sfax, Bizerte), the system provides sub-minute edge hazard detection, local LCD + siren alarms, and trilingual SMS/voice evacuation alerts to Civil Protection (ONPC) and vulnerable communities.
 
 ---
 
-## 🌟 System Architecture
+## System Architecture
 
-```
-[ Two-Tier Sensor Grid ]
-   ├── Sentinel Nodes (Dense low-cost screening: MQ-135, BME280, 3-color LEDs, Siren)
-   └── Reference Nodes (Electrochemical SO2/NO2 confirmation, OLED, Strobe)
-              │
-              ▼ [LoRaWAN 868 MHz / MQTT Telemetry]
-   ┌────────────────────────────────────────────────────────┐
-   │             Edge Gateway & Voting Coordinator          │
-   │  - Two-Node Rule: 2 Sentinels OR 1 Reference = ALARM   │
-   │  - Autonomous GSM Fallback: SMS sent even without net  │
-   └──────────────────────────┬─────────────────────────────┘
-                              │
-              ┌───────────────┴───────────────┐
-              ▼                               ▼
- [ Live Tactical GIS Dashboard ]     [ Citizen SMS / Voice Call ]
-  - Leaflet GPS satellite map         - Arabic, French & English
-  - Dynamic yellow & red plume        - Priority school & clinic
-  - ONPC Duty Officer Acknowledge       automated calls
-```
+![System Architecture](docs/diagrams/system_architecture.svg)
+
+See [docs/architecture.md](docs/architecture.md) for detailed pinouts, communication schemas, and 72-hour solar + LiFePO4 autonomy calculations, and [docs/ToxAlert_TN_Phase2_Report.md](docs/ToxAlert_TN_Phase2_Report.md) for the complete Phase 2 Technical Report.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
-```
+```text
 toxalert/
 ├── firmware/
-│   ├── sentinel_node/          # Low-cost screening node
-│   │   ├── sentinel_node.ino   # Edge FSM, median filter, adaptive baseline
-│   │   ├── diagram.json        # Wokwi circuit definition
-│   │   └── libraries.txt       # Dependencies
-│   └── reference_node/         # High-precision confirmation station
-│       ├── reference_node.ino  # OLED screen renderer, strobe light, siren
-│       ├── diagram.json        # Wokwi OLED circuit wiring
-│       └── libraries.txt       # Adafruit SSD1306, PubSubClient
+│   ├── real_sentinel_lcd/          # Physical hardware ESP32 + MQ-135 + 16x2 I2C LCD
+│   │   ├── real_sentinel_lcd.ino   # Real Wi-Fi, 10s warm-up calibration, LCD & MQTT
+│   │   └── libraries.txt           # PubSubClient, LiquidCrystal I2C
+│   ├── sentinel_node/              # Wokwi screening node simulation
+│   │   ├── sentinel_node.ino       # Edge FSM, median filter, adaptive baseline
+│   │   ├── diagram.json            # Wokwi circuit definition
+│   │   └── libraries.txt           # PubSubClient
+│   └── reference_node/             # Wokwi high-precision confirmation station
+│       ├── reference_node.ino      # OLED SSD1306 renderer, strobe light, siren
+│       ├── diagram.json            # Wokwi OLED circuit wiring
+│       └── libraries.txt           # PubSubClient, Adafruit SSD1306, Adafruit GFX
 ├── dashboard/
-│   └── index.html              # Standalone GIS Command Dashboard (Leaflet + MQTT)
+│   ├── index.html                  # Standalone GIS Command Dashboard (Leaflet + MQTT)
+│   └── chatbot.html                # Trilingual Voice/Text Safety AI Assistant
 ├── docs/
-│   └── architecture.md         # Detailed hardware & power autonomy calculations
-└── README.md
+│   ├── architecture.md             # Sensor, communication & power architecture
+│   ├── ToxAlert_TN_Phase2_Report.md
+│   ├── ToxAlert_TN_Phase2_Report.html
+│   └── diagrams/
+│       ├── system_architecture.svg
+│       └── esp32_lcd_circuit.svg
+├── hardware_components_and_costs.md
+├── hardware_components_and_costs.html
+├── dashboard.html                  # Root mirror of tactical GIS dashboard
+├── chatbot.html                    # Root mirror of Safety AI Assistant
+├── server.js                       # Local HTTP server (port 5000)
+├── start_server.bat                # One-click Windows launcher
+└── LICENSE
 ```
 
 ---
 
-## 🚀 Quick Start & Simulation
+## Quick Start & Demo Guide
 
-### 1. Run the Sentinel Node in Wokwi
+### 1. Physical Hardware Prototype (ESP32 + MQ-135 + 16×2 I2C LCD)
+1. Open [firmware/real_sentinel_lcd/real_sentinel_lcd.ino](firmware/real_sentinel_lcd/real_sentinel_lcd.ino) in Arduino IDE.
+2. Install **PubSubClient** and **LiquidCrystal I2C** via Library Manager.
+3. Update `WIFI_SSID` and `WIFI_PASS` with your Wi-Fi / phone hotspot credentials.
+4. Wire your ESP32 as shown in [docs/diagrams/esp32_lcd_circuit.svg](docs/diagrams/esp32_lcd_circuit.svg) and click **Upload**.
+
+### 2. Run in Wokwi Simulation (No Physical Hardware Required)
 1. Open [Wokwi ESP32 Simulator](https://wokwi.com).
-2. Copy `firmware/sentinel_node/diagram.json` into the `diagram.json` tab.
-3. Paste `firmware/sentinel_node/sentinel_node.ino` into `sketch.ino`.
-4. Add `PubSubClient` to the Library Manager and click **Play ▶**.
+2. Paste `firmware/sentinel_node/diagram.json` into `diagram.json` and `firmware/sentinel_node/sentinel_node.ino` into `sketch.ino`.
+3. Add `PubSubClient` in Library Manager and click **Play**.
 
-### 2. Launch the Civil Protection Dashboard
-1. Open `dashboard/index.html` in any modern web browser (Chrome, Edge, Firefox).
-2. The dashboard connects via WebSockets to `broker.hivemq.com` on topic `toxalert/tunisia/sector_b`.
-3. Switch between **☀️ Bright Mode** and **🌙 Dark Tactical Mode**.
-4. Toggle between English, Français, and العربية.
-5. Turn the potentiometer in Wokwi $\rightarrow$ Watch the yellow caution zone and red danger plume appear over the satellite map of Gabès in real time!
+### 3. Launch the Civil Protection GIS Dashboard
+1. Double-click `start_server.bat` (or run `node server.js` and open `http://localhost:5000/dashboard`).
+2. Toggle **Dark Tactical Mode / Bright Mode** and switch between **EN / FR / العربية**.
+3. Expose the MQ-135 to safe hand-sanitizer vapor (or slide the Wokwi potentiometer) to see live `NORMAL` (Cyan) $\rightarrow$ `WATCH` (Amber) $\rightarrow$ `ALARM` (Red) telemetry, 360° GIS radar, and trilingual citizen SMS alerts.
 
 ---
 
-## 🔬 Edge Processing Highlights
-* **Median Noise Rejection:** 5-sample insertion-sort filter eliminates transient ADC electrical spikes.
-* **Slow Adaptive Baseline:** Exponential Moving Average ($EMA$) tracks temperature and humidity baseline drift while freezing during gas release events.
-* **Hysteresis Recovery:** Requires 3 consecutive safe cycles below threshold before clearing an alarm to prevent relay/alarm flickering.
-* **Dynamic Duty-Cycle Reporting:** Normal screening every 2.5s, accelerating to 800ms during emergencies.
-
----
-
-## 🤝 NEXUS TSYP14 Technical Challenge
-Developed for the **IEEE TSYP14 Technical Challenge - NEXUS Track (Public Health & Emergency Monitoring)**.
-* **Target Autonomous Runtime:** $\ge 72\text{ hours}$ without sun ($3.2\text{V}, 6\text{Ah LiFePO4}$).
+## NEXUS TSYP14 Technical Challenge Targets
+* **Autonomous Runtime:** $\ge 72\text{ hours}$ without sun ($3.2\text{ V}, 6\text{ Ah LiFePO4}$).
 * **Detection Latency:** $\le 1\text{ minute}$ (Reference) / $\le 5\text{ minutes}$ (Sentinel).
-* **Delivery SLA:** $\le 60\text{ seconds}$ to registered recipients.
-
----
-
-## 📄 License
-* Software: [MIT License](LICENSE)
-* Hardware Designs: CERN-OHL-P v2
+* **Alert Delivery SLA:** $\le 60\text{ seconds}$ to registered recipients.
+* **Prototype Grid BOM:** $\approx \$185\text{ USD}$ ($\sim 573\text{ TND}$) for an 8-node sector grid.

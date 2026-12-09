@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToxAlert TN — Phase 2 Technical Report &amp; Prototype Documentation</title>
+  <style>
+    @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #1e293b;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 24px;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 42px 48px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .no-print {
+      max-width: 900px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+      border-radius: 10px;
+    }
+    .btn-print {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-print:hover { background: #0369a1; }
+    .cover {
+      border-bottom: 3px solid #0284c7;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+    .track {
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 30px;
+      color: #0f172a;
+      margin: 8px 0 4px 0;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+    .meta-table td {
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+    }
+    .meta-table td:first-child {
+      background: #f8fafc;
+      font-weight: 700;
+      width: 28%;
+      color: #0f172a;
+    }
+    h2 {
+      font-size: 18px;
+      color: #0f172a;
+      border-left: 4px solid #0284c7;
+      padding-left: 10px;
+      margin: 26px 0 12px 0;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 14.5px;
+      color: #0369a1;
+      margin: 16px 0 8px 0;
+      page-break-after: avoid;
+    }
+    .abstract-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px 0;
+      font-size: 12.5px;
+      page-break-inside: avoid;
+    }
+    table.data th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+    table.data td {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    table.data tr:nth-child(even) td { background: #f8fafc; }
+    .diagram-box {
+      margin: 16px 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    .caption {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 6px;
+      font-style: italic;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    ul, ol { margin: 6px 0 12px 0; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page-wrap { box-shadow: none; padding: 0; max-width: 100%; }
+      .no-print { display: none; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <div><strong>ToxAlert TN — Phase 2 Technical Report</strong> (Ready for PDF export)</div>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="page-wrap">
+    <div class="cover">
+      <div class="track">IEEE TSYP14 Technical Challenge — NEXUS Track</div>
+      <h1>ToxAlert TN — Phase 2 Report &amp; Prototype</h1>
+      <div class="subtitle">Next-Generation Early Warning &amp; Toxic Gas Detection System</div>
+      <table class="meta-table">
+        <tr><td>Phase &amp; Deliverable</td><td>Phase 2: Final Presentation, Hardware Prototype &amp; Technical Documentation</td></tr>
+        <tr><td>Application Area</td><td>Public Health &amp; Emergency Monitoring (SO₂, NO₂, CO, Smoke &amp; VOCs)</td></tr>
+        <tr><td>Target Deployment</td><td>Gabès Industrial Complex &amp; Chott Esselem Sector (Tunisia)</td></tr>
+        <tr><td>Primary End Users</td><td>Civil Protection (ONPC), Municipalities, Schools, Clinics &amp; Local Residents</td></tr>
+        <tr><td>Prototype Hardware</td><td>ESP32 DevKit + MQ-135 Gas Sensor + 16×2 I2C LCD + LEDs + 950 Hz Buzzer</td></tr>
+      </table>
+    </div>
+
+    <div class="abstract-box">
+      <strong>Abstract —</strong> ToxAlert TN is an offline-first, ultra-low-cost early-warning network for toxic gas leaks near heavy industrial zones in Tunisia. Bridging the four failure links in hazard alerting (<em>Detect, Communicate, Coordinate, Enable Response</em>), the system pairs a two-tier ESP32 sensing grid with adaptive edge DSP, two-node anti-false-alarm voting, resilient LoRaWAN/MQTT/GSM communications, and a trilingual (Arabic, French, English) GIS tactical dashboard. In Phase 2, the architecture was realized as a working physical ESP32 + MQ-135 + 16×2 I2C LCD node streaming live telemetry over MQTT to the interactive ONPC dashboard.
+    </div>
+
+    <h2>1. Problem Statement &amp; Phase 2 Objectives</h2>
+    <p>In industrial hubs such as Gabès (~400,000 residents), heavy chemical complexes sit adjacent to residential neighborhoods, schools, and clinics. Legacy fixed monitoring stations cost $25,000–$50,000 USD per unit and keep measurements siloed away from first responders and citizens.</p>
+    <ul>
+      <li><strong>Edge Noise Rejection:</strong> 5-sample median filtering + slow Exponential Moving Average (EMA) baseline tracking.</li>
+      <li><strong>Two-Node Confirmation Rule:</strong> Single-node elevation issues a pre-alert <code>WATCH</code>; 2 Sentinel nodes (or 1 electrochemical Reference node) within 60 s trigger a full <code>ALARM</code>.</li>
+      <li><strong>Offline-First Continuity:</strong> Local LCD, status LEDs, and 950 Hz piezo sirens operate even when Wi-Fi or backhaul drops, while the production gateway falls back to SIM800L GSM SMS and 30-day flash buffering.</li>
+      <li><strong>Accessible Public Alerts:</strong> Trilingual alerts (Arabic RTL, French, English) with priority dispatch for schools and hospitals in under 60 seconds.</li>
+    </ul>
+
+    <h2>2. Sensor &amp; Communication Architecture</h2>
+    <div class="diagram-box">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060b16"/>
+      <stop offset="100%" stop-color="#0b1326"/>
+    </linearGradient>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#00f2fe"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" fill="url(#bgGrad)" rx="16"/>
+
+  <!-- Header -->
+  <text x="560" y="42" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">ToxAlert TN — Sensor, Edge &amp; Communication Architecture</text>
+  <text x="560" y="66" text-anchor="middle" fill="#94a3b8" font-size="13">Two-Tier Industrial Gas Early Warning | Gabes, Tunisia (IEEE TSYP14 NEXUS Phase 2)</text>
+
+  <!-- Tier 1 Box: Sensing & Edge -->
+  <rect x="30" y="92" width="320" height="410" rx="14" fill="#0f172a" stroke="#00f2fe" stroke-width="1.8"/>
+  <rect x="30" y="92" width="320" height="36" rx="14" fill="#0e7490"/>
+  <text x="190" y="115" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1. SENSING &amp; EDGE LAYER</text>
+
+  <!-- Sentinel Node -->
+  <rect x="48" y="146" width="284" height="156" rx="10" fill="#111c33" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="190" y="168" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Sentinel Nodes (x6 Fence-line)</text>
+  <text x="64" y="190" fill="#cbd5e1" font-size="11.5">• ESP32 DevKit V1 + MQ-135 (GPIO 34)</text>
+  <text x="64" y="210" fill="#cbd5e1" font-size="11.5">• 16x2 I2C LCD Display (SDA 21 / SCL 22)</text>
+  <text x="64" y="230" fill="#cbd5e1" font-size="11.5">• Status LEDs (16/17/18) + Siren (19)</text>
+  <text x="64" y="250" fill="#cbd5e1" font-size="11.5">• Edge DSP: 5-pt Median + EMA Baseline</text>
+  <text x="64" y="270" fill="#10b981" font-size="11.5" font-weight="600">• FSM: NORMAL -&gt; WATCH -&gt; ALARM</text>
+  <text x="64" y="290" fill="#94a3b8" font-size="11">• Power: Solar 5V/2W + LiFePO4 3.2V (72h)</text>
+
+  <!-- Reference Node -->
+  <rect x="48" y="320" width="284" height="162" rx="10" fill="#111c33" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="190" y="342" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">Reference Nodes (x2 Precision)</text>
+  <text x="64" y="364" fill="#cbd5e1" font-size="11.5">• ESP32 + Electrochemical SO2/NO2/CO</text>
+  <text x="64" y="384" fill="#cbd5e1" font-size="11.5">• PM2.5/PM10 + BME280 (T/RH Compensation)</text>
+  <text x="64" y="404" fill="#cbd5e1" font-size="11.5">• 0.96" OLED SSD1306 Field Screen</text>
+  <text x="64" y="424" fill="#cbd5e1" font-size="11.5">• High-Lumen Strobe (18) + 105 dB Siren</text>
+  <text x="64" y="444" fill="#fbbf24" font-size="11.5" font-weight="600">• Fast Sampling (30s) &amp; Cross-Validation</text>
+  <text x="64" y="464" fill="#94a3b8" font-size="11">• Autonomous local alarm if net fails</text>
+
+  <!-- Tier 2 Box: Resilient Communications -->
+  <rect x="395" y="92" width="330" height="410" rx="14" fill="#0f172a" stroke="#8b5cf6" stroke-width="1.8"/>
+  <rect x="395" y="92" width="330" height="36" rx="14" fill="#5b21b6"/>
+  <text x="560" y="115" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2. RESILIENT COMMS &amp; VOTING</text>
+
+  <!-- Field Transport -->
+  <rect x="415" y="146" width="290" height="110" rx="10" fill="#111c33" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="560" y="168" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">Field Telemetry Link</text>
+  <text x="430" y="190" fill="#cbd5e1" font-size="11.5">• Production: LoRaWAN EU868 (1-3 km, AES-128)</text>
+  <text x="430" y="210" fill="#cbd5e1" font-size="11.5">• Prototype / Wi-Fi: MQTT over TCP (Port 1883)</text>
+  <text x="430" y="230" fill="#cbd5e1" font-size="11.5">• Broker: broker.hivemq.com (WebSockets 8884)</text>
+  <text x="430" y="248" fill="#38bdf8" font-size="11">Topic: toxalert/tunisia/sector_b</text>
+
+  <!-- Edge Gateway & Two-Node Voting -->
+  <rect x="415" y="274" width="290" height="112" rx="10" fill="#111c33" stroke="#10b981" stroke-width="1.2"/>
+  <text x="560" y="296" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Two-Node Voting Coordinator</text>
+  <text x="430" y="318" fill="#cbd5e1" font-size="11.5">• 1 Sentinel High -&gt; WATCH (Pre-Alert)</text>
+  <text x="430" y="338" fill="#ef4444" font-size="11.5" font-weight="700">• 2 Sentinels OR 1 Reference (60s) -&gt; ALARM</text>
+  <text x="430" y="358" fill="#cbd5e1" font-size="11.5">• Anti-false-alarm hysteresis (3 safe cycles)</text>
+  <text x="430" y="376" fill="#94a3b8" font-size="11">• Heartbeat monitor flags silent/crashed nodes</text>
+
+  <!-- Offline GSM Fallback -->
+  <rect x="415" y="404" width="290" height="80" rx="10" fill="#1e1b2e" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="560" y="426" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">Offline-First GSM / Flash Fallback</text>
+  <text x="430" y="446" fill="#cbd5e1" font-size="11.5">• Gateway SIM800L GSM sends SMS without net</text>
+  <text x="430" y="466" fill="#cbd5e1" font-size="11.5">• 30-day circular flash log syncs on reconnect</text>
+
+  <!-- Tier 3 Box: Coordination & Action -->
+  <rect x="770" y="92" width="320" height="410" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="770" y="92" width="320" height="36" rx="14" fill="#047857"/>
+  <text x="930" y="115" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3. COORDINATION &amp; RESPONSE</text>
+
+  <!-- GIS Dashboard -->
+  <rect x="788" y="146" width="284" height="162" rx="10" fill="#111c33" stroke="#00f2fe" stroke-width="1.2"/>
+  <text x="930" y="168" text-anchor="middle" fill="#00f2fe" font-size="13" font-weight="700">ONPC Tactical GIS Dashboard</text>
+  <text x="802" y="190" fill="#cbd5e1" font-size="11.5">• Live Esri Satellite Map (Gabes Sector B)</text>
+  <text x="802" y="210" fill="#cbd5e1" font-size="11.5">• Dynamic 360 Radar (Cyan / Amber / Red)</text>
+  <text x="802" y="230" fill="#cbd5e1" font-size="11.5">• Real-time ADC Speedometer &amp; Delta Strip</text>
+  <text x="802" y="250" fill="#cbd5e1" font-size="11.5">• Duty Officer Acknowledge &amp; SLA Timer</text>
+  <text x="802" y="270" fill="#cbd5e1" font-size="11.5">• Built-in Voice/Text Safety AI Assistant</text>
+  <text x="802" y="290" fill="#34d399" font-size="11">• Trilingual UI: EN / FR / AR (RTL)</text>
+
+  <!-- Citizen Notification -->
+  <rect x="788" y="324" width="284" height="158" rx="10" fill="#231217" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="930" y="346" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">Public &amp; Priority Dispatch (&lt; 60s)</text>
+  <text x="802" y="368" fill="#cbd5e1" font-size="11.5">• Trilingual Citizen SMS (AR / FR / EN)</text>
+  <text x="802" y="388" fill="#cbd5e1" font-size="11.5">• Automated Voice Calls (Low-literacy safe)</text>
+  <text x="802" y="408" fill="#cbd5e1" font-size="11.5">• Priority List: Schools &amp; Clinics in Gabes</text>
+  <text x="802" y="428" fill="#cbd5e1" font-size="11.5">  - Chott Esselem Primary (320 students)</text>
+  <text x="802" y="448" fill="#cbd5e1" font-size="11.5">  - Ghannouch Clinic &amp; Regional Hospital</text>
+  <text x="802" y="468" fill="#fca5a5" font-size="11">• Local 85-105 dB Sirens for offline residents</text>
+
+  <!-- Arrows -->
+  <line x1="350" y1="220" x2="392" y2="220" stroke="#00f2fe" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+  <line x1="350" y1="390" x2="392" y2="350" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <line x1="725" y1="220" x2="767" y2="220" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="725" y1="340" x2="767" y2="390" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+  <!-- Cross-Cutting Footer -->
+  <rect x="30" y="524" width="1060" height="66" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="560" y="550" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">CROSS-CUTTING GUARANTEES</text>
+  <text x="560" y="574" text-anchor="middle" fill="#94a3b8" font-size="12">72h Solar + LiFePO4 Autonomy   |   AES-128 &amp; Tunisian Organic Law 2004-63 Privacy   |   30-Min Field Node Swap   |   ~$185 USD Total Grid BOM</text>
+</svg>
+
+      <div class="caption">Figure 1: End-to-end ToxAlert TN sensing, two-node voting, communications, and ONPC response architecture.</div>
+    </div>
+
+    <h3>2.1 Edge Signal Processing &amp; Finite State Machine (FSM)</h3>
+    <table class="data">
+      <thead>
+        <tr><th>FSM State</th><th>Trigger Condition</th><th>Hardware Action</th><th>Dashboard &amp; Public Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>NORMAL (0x01)</strong></td><td><code>excess &le; +250 ADC</code></td><td>Green LED ON, EMA baseline tracks ambient drift, <code>SAFE</code> on 16×2 LCD</td><td>Cyan 360° radar on GPS map, green Standby badge, live speedometer dial</td></tr>
+        <tr><td><strong>WATCH (0x02)</strong></td><td><code>excess &gt; +250 ADC</code></td><td>Yellow LED ON, baseline frozen, <code>WATCH</code> on LCD, fast 800 ms telemetry</td><td>Amber 360° radar + 450 m caution plume, Watch (1/2 Nodes) pre-alert</td></tr>
+        <tr><td><strong>ALARM (0x03)</strong></td><td><code>excess &gt; +700 ADC</code> or 2nd node confirms</td><td>Red LED ON, 950 Hz siren active, <code>ALARM!</code> on LCD</td><td>Red 360° radar + hazard plume, SLA stopwatch, sirens, AR/FR/EN SMS alert</td></tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>3. Hardware Prototype &amp; Circuit Diagram</h2>
+    <p>The physical Phase 2 prototype implements a Sentinel Node on an ESP32 DevKit V1 connected to an MQ-135 gas sensor, a 16×2 I2C LCD display (auto-detecting <code>0x27</code> / <code>0x3F</code>), three indicator LEDs, and a piezo siren (<code>firmware/real_sentinel_lcd/real_sentinel_lcd.ino</code>). Two complementary Wokwi virtual nodes validate multi-node telemetry and OLED/strobe behavior.</p>
+
+    <div class="diagram-box">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1100" height="660" fill="#070c17" rx="16"/>
+
+  <!-- Title -->
+  <text x="550" y="40" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">ToxAlert TN — Physical Sentinel Node Circuit Diagram (ESP32 + MQ-135 + 16x2 I2C LCD)</text>
+  <text x="550" y="64" text-anchor="middle" fill="#94a3b8" font-size="13">Firmware: firmware/real_sentinel_lcd/real_sentinel_lcd.ino | ADC 12-bit (0-4095) | HiveMQ Wi-Fi MQTT</text>
+
+  <!-- Central ESP32 DevKit Board -->
+  <rect x="420" y="135" width="260" height="390" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <rect x="495" y="115" width="110" height="32" rx="6" fill="#94a3b8"/>
+  <text x="550" y="136" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">MICRO-USB / 5V</text>
+  <rect x="465" y="168" width="170" height="90" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="550" y="206" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700">ESP32</text>
+  <text x="550" y="226" text-anchor="middle" fill="#38bdf8" font-size="12">DevKit V1 (3.3V Logic)</text>
+  <text x="550" y="244" text-anchor="middle" fill="#94a3b8" font-size="10.5">240 MHz Dual-Core + Wi-Fi</text>
+
+  <!-- Left Pins on ESP32 -->
+  <rect x="408" y="280" width="95" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="455" y="297" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">VIN (5V)</text>
+
+  <rect x="408" y="320" width="95" height="26" rx="5" fill="#7c2d12" stroke="#f97316"/>
+  <text x="455" y="337" text-anchor="middle" fill="#fed7aa" font-size="11" font-weight="700">3V3 (3.3V)</text>
+
+  <rect x="408" y="360" width="95" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="455" y="377" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
+
+  <rect x="408" y="405" width="95" height="26" rx="5" fill="#164e63" stroke="#00f2fe"/>
+  <text x="455" y="422" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">GPIO 34 (ADC)</text>
+
+  <rect x="408" y="450" width="95" height="26" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+  <text x="455" y="467" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700">GPIO 21 (SDA)</text>
+
+  <rect x="408" y="485" width="95" height="26" rx="5" fill="#312e81" stroke="#818cf8"/>
+  <text x="455" y="502" text-anchor="middle" fill="#c7d2fe" font-size="11" font-weight="700">GPIO 22 (SCL)</text>
+
+  <!-- Right Pins on ESP32 -->
+  <rect x="597" y="280" width="95" height="26" rx="5" fill="#064e3b" stroke="#10b981"/>
+  <text x="645" y="297" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">GPIO 16</text>
+
+  <rect x="597" y="325" width="95" height="26" rx="5" fill="#78350f" stroke="#fbbf24"/>
+  <text x="645" y="342" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">GPIO 17</text>
+
+  <rect x="597" y="370" width="95" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="645" y="387" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">GPIO 18</text>
+
+  <rect x="597" y="425" width="95" height="26" rx="5" fill="#4c1d95" stroke="#c084fc"/>
+  <text x="645" y="442" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">GPIO 19</text>
+
+  <rect x="597" y="475" width="95" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="645" y="492" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
+
+  <!-- TOP LEFT: MQ-135 Gas Sensor -->
+  <rect x="45" y="135" width="280" height="170" rx="12" fill="#0f172a" stroke="#00f2fe" stroke-width="2"/>
+  <text x="185" y="162" text-anchor="middle" fill="#00f2fe" font-size="15" font-weight="700">MQ-135 Gas Sensor Module</text>
+  <text x="185" y="182" text-anchor="middle" fill="#94a3b8" font-size="11.5">Detects SO2, NH3, Smoke, VOCs</text>
+  <text x="65" y="212" fill="#fca5a5" font-size="12" font-weight="600">• VCC  ---&gt; ESP32 VIN (5V heater)</text>
+  <text x="65" y="234" fill="#cbd5e1" font-size="12" font-weight="600">• GND  ---&gt; ESP32 GND</text>
+  <text x="65" y="256" fill="#67e8f9" font-size="12" font-weight="600">• AO   ---&gt; ESP32 GPIO 34 (ADC1)</text>
+  <rect x="60" y="268" width="250" height="26" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1"/>
+  <text x="185" y="285" text-anchor="middle" fill="#bae6fd" font-size="10.5">Tip: Add 1k/2k divider on AO to cap at 3.3V</text>
+
+  <!-- MQ-135 Wires -->
+  <polyline points="325,210 375,210 375,293 408,293" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+  <polyline points="325,232 360,232 360,373 408,373" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <polyline points="325,254 345,254 345,418 408,418" fill="none" stroke="#00f2fe" stroke-width="2.5"/>
+
+  <!-- BOTTOM LEFT: Afficheur LCD 16x2 I2C -->
+  <rect x="45" y="345" width="280" height="215" rx="12" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+  <text x="185" y="372" text-anchor="middle" fill="#60a5fa" font-size="15" font-weight="700">Afficheur LCD 16x2 (I2C PCF8574)</text>
+  <!-- Mock LCD Screen -->
+  <rect x="65" y="384" width="240" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="77" y="407" fill="#6ee7b7" font-family="Consolas, monospace" font-size="14" font-weight="700">S1:SAFE    410  </text>
+  <text x="77" y="429" fill="#6ee7b7" font-family="Consolas, monospace" font-size="14" font-weight="700">MQTT:OK d:  +0  </text>
+
+  <text x="65" y="466" fill="#cbd5e1" font-size="12" font-weight="600">• GND  ---&gt; ESP32 GND</text>
+  <text x="65" y="488" fill="#fca5a5" font-size="12" font-weight="600">• VCC  ---&gt; ESP32 VIN (5V) / 3V3</text>
+  <text x="65" y="510" fill="#93c5fd" font-size="12" font-weight="600">• SDA  ---&gt; ESP32 GPIO 21</text>
+  <text x="65" y="532" fill="#a5b4fc" font-size="12" font-weight="600">• SCL  ---&gt; ESP32 GPIO 22</text>
+  <text x="185" y="551" text-anchor="middle" fill="#94a3b8" font-size="10.5">Auto-detects I2C address 0x27 or 0x3F</text>
+
+  <!-- LCD Wires -->
+  <polyline points="325,506 408,463" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+  <polyline points="325,528 408,498" fill="none" stroke="#818cf8" stroke-width="2.2"/>
+
+  <!-- TOP RIGHT: 3-Color Status LEDs -->
+  <rect x="775" y="135" width="280" height="225" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+  <text x="915" y="162" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">Local Visual Indicators</text>
+  <text x="915" y="182" text-anchor="middle" fill="#94a3b8" font-size="11.5">(Each LED via 220 Ohm resistor to GND)</text>
+
+  <circle cx="805" cy="222" r="10" fill="#10b981" stroke="#6ee7b7" stroke-width="2"/>
+  <text x="826" y="227" fill="#a7f3d0" font-size="12.5" font-weight="600">Green LED (SAFE) -&gt; GPIO 16</text>
+
+  <circle cx="805" cy="266" r="10" fill="#fbbf24" stroke="#fde68a" stroke-width="2"/>
+  <text x="826" y="271" fill="#fde68a" font-size="12.5" font-weight="600">Yellow LED (WATCH) -&gt; GPIO 17</text>
+
+  <circle cx="805" cy="310" r="10" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+  <text x="826" y="315" fill="#fca5a5" font-size="12.5" font-weight="600">Red LED (ALARM) -&gt; GPIO 18</text>
+
+  <text x="915" y="345" text-anchor="middle" fill="#94a3b8" font-size="11">All LED cathodes (-) -&gt; ESP32 GND</text>
+
+  <!-- LED Wires -->
+  <polyline points="692,293 740,293 740,222 775,222" fill="none" stroke="#10b981" stroke-width="2.2"/>
+  <polyline points="692,338 750,338 750,266 775,266" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+  <polyline points="692,383 760,383 760,310 775,310" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+
+  <!-- BOTTOM RIGHT: Acoustic Siren Buzzer -->
+  <rect x="775" y="395" width="280" height="165" rx="12" fill="#0f172a" stroke="#c084fc" stroke-width="2"/>
+  <text x="915" y="424" text-anchor="middle" fill="#e9d5ff" font-size="15" font-weight="700">Acoustic Alarm Siren (Buzzer)</text>
+  <text x="795" y="458" fill="#d8b4fe" font-size="12.5" font-weight="600">• Signal (+) ---&gt; ESP32 GPIO 19</text>
+  <text x="795" y="482" fill="#cbd5e1" font-size="12.5" font-weight="600">• Ground (-) ---&gt; ESP32 GND</text>
+  <text x="795" y="514" fill="#94a3b8" font-size="11.5">Triggers 950 Hz warning tone immediately</text>
+  <text x="795" y="534" fill="#94a3b8" font-size="11.5">when state enters ALARM (offline-capable).</text>
+
+  <!-- Buzzer Wires -->
+  <polyline points="692,438 775,438" fill="none" stroke="#c084fc" stroke-width="2.2"/>
+  <polyline points="692,488 775,488" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+
+  <!-- Bottom Safety Note -->
+  <rect x="45" y="582" width="1010" height="54" rx="10" fill="#111827" stroke="#334155"/>
+  <text x="550" y="606" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Live Telemetry Sync: ESP32 publishes JSON every 2.0s (Normal) / 0.8s (Watch &amp; Alarm) to broker.hivemq.com:1883</text>
+  <text x="550" y="625" text-anchor="middle" fill="#94a3b8" font-size="11.5">Demo Safety Protocol: Test MQ-135 using alcohol hand sanitizer vapor in a sealed plastic bag (zero toxic gas exposure).</text>
+</svg>
+
+      <div class="caption">Figure 2: Physical Sentinel Node wiring schematic (ESP32 + MQ-135 + 16×2 I2C LCD + LEDs + Buzzer).</div>
+    </div>
+
+    <table class="data">
+      <thead>
+        <tr><th>Component</th><th>Signal / Interface</th><th>ESP32 GPIO</th><th>Implementation Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>MQ-135 Gas Sensor</td><td><code>AO</code> (12-bit ADC1)</td><td><code>GPIO 34</code></td><td>Reads ambient gas voltage (<code>0–4095</code>); 10 s demo warm-up &amp; 20-sample baseline lock</td></tr>
+        <tr><td>16×2 I2C LCD</td><td><code>SDA / SCL</code> (I²C)</td><td><code>GPIO 21 / 22</code></td><td>Displays live state, raw ADC, MQTT link status, and excess above baseline</td></tr>
+        <tr><td>Status LEDs</td><td>Digital Out (+220 Ω)</td><td><code>GPIO 16, 17, 18</code></td><td>Local Safe (Green), Watch (Yellow), Alarm (Red) indication</td></tr>
+        <tr><td>Piezo Buzzer</td><td>PWM <code>tone()</code></td><td><code>GPIO 19</code></td><td>Autonomous 950 Hz local warning siren during <code>ALARM</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Validation Protocol &amp; Prototype Testing</h2>
+    <table class="data">
+      <thead>
+        <tr><th>Test Case</th><th>Safe Test Procedure</th><th>Verified Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Physical Gas Sensing</strong></td><td>Expose MQ-135 to sealed-bag alcohol hand sanitizer vapor (non-toxic surrogate)</td><td>LCD and LEDs step cleanly <code>SAFE</code> → <code>WATCH</code> → <code>ALARM</code>; HiveMQ JSON updates dashboard in &lt; 1 s</td></tr>
+        <tr><td><strong>Two-Node Confirmation</strong></td><td>Trigger <code>Simulate Node 2 Leak</code> in GIS controls</td><td>Enters amber <code>WATCH (1/2 NODES)</code> at t = 0 s, then upgrades to <code>CRITICAL ALARM</code> upon sector dispersion</td></tr>
+        <tr><td><strong>Node Crash Watchdog</strong></td><td>Unplug ESP32 or click <code>Test Sensor Crash</code></td><td>Heartbeat timeout flags <code>NODE OFFLINE: SENTINEL_01</code> banner and greys node icon on map</td></tr>
+        <tr><td><strong>Dashboard Accessibility</strong></td><td>Switch language &amp; theme controls</td><td>Full EN / FR / AR (RTL) translation + Dark Tactical &amp; High-Contrast Bright modes verified</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Project &amp; Entrepreneurship Methodologies</h2>
+    <h3>5.1 Engineering Methodologies</h3>
+    <ul>
+      <li><strong>Agile Sprints &amp; Version Control:</strong> Iterative two-week sprints tracked in Git, progressing from Phase 1 requirements and Wokwi simulation to physical hardware integration and UI hardening.</li>
+      <li><strong>Systems Engineering (V-Model / MBSE):</strong> Traceable system requirements (<code>R1–R10</code>: &lt; 60 s SMS SLA, 72 h LiFePO4 + solar autonomy, 30 min technician swap) validated directly against prototype benchmarks.</li>
+      <li><strong>Risk Management (FMEA &amp; ISO 31000):</strong> Mitigates sensor drift (adaptive EMA), false positives (two-node voting + 3-cycle hysteresis), and connectivity loss (non-blocking local alarm + GSM fallback).</li>
+    </ul>
+
+    <h3>5.2 Business Model, BOM &amp; Market Viability</h3>
+    <table class="data">
+      <thead>
+        <tr><th>Metric</th><th>Phase 2 Value</th><th>Strategic Advantage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Prototype Grid BOM (8 Nodes)</strong></td><td>~$185 USD (~573 TND)</td><td>&gt; 99% cheaper than legacy $25,000–$50,000 USD industrial stations</td></tr>
+        <tr><td><strong>B2G / B2B Zone Package Price</strong></td><td>5,500 TND + 1,800 TND/yr</td><td>39% Year-1 gross margin; recurring calibration &amp; maintenance service contract</td></tr>
+        <tr><td><strong>Addressable Market (Tunisia)</strong></td><td>30–60 Industrial Zones</td><td>6 governorates (Gabès, Sfax, Bizerte, Gafsa, Ben Arous, Sousse); break-even in Year 4</td></tr>
+        <tr><td><strong>SDG &amp; Legal Compliance</strong></td><td>SDG 3, 11, 9, 13, 17</td><td>Opt-in encrypted subscriber lists aligned with Tunisian Organic Law 2004-63</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

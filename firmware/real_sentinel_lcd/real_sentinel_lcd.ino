@@ -1,0 +1,296 @@
+/*
+ * ToxAlert TN - Real Hardware Sentinel Node Firmware (ESP32 + MQ-135 + 16x2 I2C LCD)
+ * Target: ESP32 DevKit V1 / DevKitC (Physical Prototype)
+ * Compatible Dashboard: dashboard/index.html & dashboard.html (HiveMQ MQTT)
+ *
+ * BEFORE FLASHING:
+ *   1. Replace WIFI_SSID and WIFI_PASS with your Wi-Fi or Phone Hotspot credentials.
+ *   2. Install Arduino Libraries:
+ *        - PubSubClient (by Nick O'Leary)
+ *        - LiquidCrystal I2C (by Frank de Brabander)
+ *   3. Check pin wiring below (or update #define pins to match your breadboard).
+ */
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// ===================== 1. USER CONFIGURATION =====================
+const char* WIFI_SSID   = "YOUR_WIFI_NAME";      // <-- Change to your Wi-Fi / Hotspot
+const char* WIFI_PASS   = "YOUR_WIFI_PASSWORD";  // <-- Change to your Wi-Fi Password
+
+const char* MQTT_HOST   = "broker.hivemq.com";
+const int   MQTT_PORT   = 1883;
+const char* MQTT_TOPIC  = "toxalert/tunisia/sector_b";
+const char* NODE_ID     = "SENTINEL_01";
+const float NODE_LAT    = 33.9145f;
+const float NODE_LON    = 10.0880f;
+
+// ===================== 2. HARDWARE PINS ==========================
+#define PIN_GAS_ADC       34   // MQ-135 Analog Out (use 3.3V-safe divider if powered by 5V)
+#define PIN_LED_SAFE      16   // Green LED
+#define PIN_LED_WATCH     17   // Yellow LED
+#define PIN_LED_ALARM     18   // Red LED
+#define PIN_BUZZER        19   // Active/Passive Piezo Buzzer
+#define PIN_SDA           21   // I2C LCD SDA
+#define PIN_SCL           22   // I2C LCD SCL
+
+// ===================== 3. TUNING & THRESHOLDS ====================
+#define FILTER_WINDOW     5
+#define WARMUP_SECONDS    10   // Short demo warm-up before locking clean baseline
+#define THRESHOLD_WATCH   250  // ADC counts above baseline -> WATCH (Yellow)
+#define THRESHOLD_ALARM   700  // ADC counts above baseline -> ALARM (Red)
+#define HYSTERESIS_CYCLES 3
+
+enum NodeState {
+    STATE_NORMAL = 0,
+    STATE_WATCH  = 1,
+    STATE_ALARM  = 2
+};
+
+NodeState state = STATE_NORMAL;
+float baseline = 500.0f;
+int recoveryTicks = 0;
+uint32_t lastTx = 0;
+uint32_t lastLcdRefresh = 0;
+uint32_t lastMqttAttempt = 0;
+uint32_t lastWifiAttempt = 0;
+
+LiquidCrystal_I2C* lcd = nullptr;
+WiFiClient netClient;
+PubSubClient mqtt(netClient);
+
+uint8_t detectLcdAddress() {
+    uint8_t candidates[2] = { 0x27, 0x3F };
+    for (int i = 0; i < 2; ++i) {
+        Wire.beginTransmission(candidates[i]);
+        if (Wire.endTransmission() == 0) {
+            return candidates[i];
+        }
+    }
+    return 0x27; // Default fallback
+}
+
+int readFilteredGas() {
+    int samples[FILTER_WINDOW];
+    for (int i = 0; i < FILTER_WINDOW; ++i) {
+        samples[i] = analogRead(PIN_GAS_ADC);
+        delayMicroseconds(100);
+    }
+
+    // Insertion sort to pick median value (rejects ADC spikes)
+    for (int i = 1; i < FILTER_WINDOW; ++i) {
+        int key = samples[i];
+        int j = i - 1;
+        while (j >= 0 && samples[j] > key) {
+            samples[j + 1] = samples[j];
+            --j;
+        }
+        samples[j + 1] = key;
+    }
+    return samples[FILTER_WINDOW / 2];
+}
+
+void setIndicators(NodeState s) {
+    digitalWrite(PIN_LED_SAFE,  s == STATE_NORMAL ? HIGH : LOW);
+    digitalWrite(PIN_LED_WATCH, s == STATE_WATCH  ? HIGH : LOW);
+    digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW);
+
+    if (s == STATE_ALARM) {
+        tone(PIN_BUZZER, 950);
+    } else {
+        noTone(PIN_BUZZER);
+    }
+}
+
+void updateLcdDisplay(int raw, float excess, NodeState s) {
+    if (!lcd) return;
+
+    const char* label = (s == STATE_NORMAL) ? "SAFE  " :
+                        (s == STATE_WATCH)  ? "WATCH " : "ALARM!";
+
+    char line1[17];
+    char line2[17];
+
+    // Line 1: State + Raw ADC reading (16 chars max)
+    snprintf(line1, sizeof(line1), "S1:%-6s %4d  ", label, raw);
+
+    // Line 2: Network status + Excess delta
+    const char* netStr = (WiFi.status() != WL_CONNECTED) ? "NO-WIFI" :
+                         (mqtt.connected() ? "MQTT:OK" : "MQTT:--");
+    snprintf(line2, sizeof(line2), "%-7s d:%+5d ", netStr, (int)excess);
+
+    lcd->setCursor(0, 0);
+    lcd->print(line1);
+    lcd->setCursor(0, 1);
+    lcd->print(line2);
+}
+
+void connectWiFiStep() {
+    if (WiFi.status() == WL_CONNECTED) return;
+    if (millis() - lastWifiAttempt < 5000 && lastWifiAttempt != 0) return;
+
+    lastWifiAttempt = millis();
+    Serial.print("[net] connecting to ");
+    Serial.println(WIFI_SSID);
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+}
+
+void checkMqttStep() {
+    if (WiFi.status() != WL_CONNECTED) return;
+    if (mqtt.connected()) {
+        mqtt.loop();
+        return;
+    }
+    if (millis() - lastMqttAttempt < 5000 && lastMqttAttempt != 0) return;
+
+    lastMqttAttempt = millis();
+    char cid[32];
+    snprintf(cid, sizeof(cid), "tox-real-%04X", (uint16_t)random(0xFFFF));
+    if (mqtt.connect(cid)) {
+        Serial.println("[mqtt] connected to HiveMQ");
+    } else {
+        Serial.print("[mqtt] connect failed rc=");
+        Serial.println(mqtt.state());
+    }
+}
+
+void sendTelemetry(int raw, float base, NodeState s) {
+    if (!mqtt.connected()) return;
+
+    const char* strState = (s == STATE_NORMAL) ? "NORMAL" :
+                           (s == STATE_WATCH)  ? "WATCH"  : "ALARM";
+
+    char buf[192];
+    snprintf(buf, sizeof(buf),
+             "{\"node\":\"%s\",\"lat\":%.4f,\"lon\":%.4f,\"state\":\"%s\",\"raw\":%d,\"baseline\":%.1f,\"excess\":%d}",
+             NODE_ID, NODE_LAT, NODE_LON, strState, raw, base, (int)(raw - base));
+
+    mqtt.publish(MQTT_TOPIC, buf);
+    Serial.print("[tx] ");
+    Serial.println(buf);
+}
+
+void calibrateBaselineWithWarmup() {
+    for (int sec = WARMUP_SECONDS; sec > 0; --sec) {
+        int val = readFilteredGas();
+        if (lcd) {
+            char l1[17], l2[17];
+            snprintf(l1, sizeof(l1), "ToxAlert TN Init");
+            snprintf(l2, sizeof(l2), "Warm:%2ds ADC:%4d", sec, val);
+            lcd->setCursor(0, 0);
+            lcd->print(l1);
+            lcd->setCursor(0, 1);
+            lcd->print(l2);
+        }
+        Serial.print("[init] warmup ");
+        Serial.print(sec);
+        Serial.print("s raw=");
+        Serial.println(val);
+        delay(1000);
+    }
+
+    // Average 20 clean samples to establish initial adaptive baseline
+    long sum = 0;
+    for (int i = 0; i < 20; ++i) {
+        sum += readFilteredGas();
+        delay(25);
+    }
+    baseline = (float)sum / 20.0f;
+    Serial.print("[init] baseline locked at ");
+    Serial.println(baseline);
+}
+
+void setup() {
+    Serial.begin(115200);
+    analogReadResolution(12);
+
+    pinMode(PIN_LED_SAFE, OUTPUT);
+    pinMode(PIN_LED_WATCH, OUTPUT);
+    pinMode(PIN_LED_ALARM, OUTPUT);
+    pinMode(PIN_BUZZER, OUTPUT);
+
+    Wire.begin(PIN_SDA, PIN_SCL);
+    uint8_t lcdAddr = detectLcdAddress();
+    Serial.print("[lcd] detected I2C address: 0x");
+    Serial.println(lcdAddr, HEX);
+
+    lcd = new LiquidCrystal_I2C(lcdAddr, 16, 2);
+    lcd->init();
+    lcd->backlight();
+    lcd->clear();
+
+    setIndicators(STATE_NORMAL);
+    connectWiFiStep();
+    mqtt.setServer(MQTT_HOST, MQTT_PORT);
+
+    calibrateBaselineWithWarmup();
+    if (lcd) lcd->clear();
+}
+
+void loop() {
+    // Non-blocking connectivity (offline-first: local LEDs/LCD/siren never freeze)
+    connectWiFiStep();
+    checkMqttStep();
+
+    int raw = readFilteredGas();
+    float excess = (float)raw - baseline;
+    NodeState nextState = state;
+
+    switch (state) {
+        case STATE_NORMAL:
+            baseline = (0.998f * baseline) + (0.002f * (float)raw);
+            if (excess > THRESHOLD_ALARM) {
+                nextState = STATE_ALARM;
+            } else if (excess > THRESHOLD_WATCH) {
+                nextState = STATE_WATCH;
+            }
+            recoveryTicks = 0;
+            break;
+
+        case STATE_WATCH:
+            if (excess > THRESHOLD_ALARM) {
+                nextState = STATE_ALARM;
+                recoveryTicks = 0;
+            } else if (excess < THRESHOLD_WATCH) {
+                if (++recoveryTicks >= HYSTERESIS_CYCLES) {
+                    nextState = STATE_NORMAL;
+                    recoveryTicks = 0;
+                }
+            } else {
+                recoveryTicks = 0;
+            }
+            break;
+
+        case STATE_ALARM:
+            if (excess < (THRESHOLD_ALARM - 150)) {
+                if (++recoveryTicks >= HYSTERESIS_CYCLES) {
+                    nextState = STATE_WATCH;
+                    recoveryTicks = 0;
+                }
+            } else {
+                recoveryTicks = 0;
+            }
+            break;
+    }
+
+    bool stateChanged = (nextState != state);
+    state = nextState;
+    setIndicators(state);
+
+    if (stateChanged || (millis() - lastLcdRefresh >= 350)) {
+        updateLcdDisplay(raw, excess, state);
+        lastLcdRefresh = millis();
+    }
+
+    uint32_t interval = (state == STATE_NORMAL) ? 2000 : 800;
+    if (stateChanged || (millis() - lastTx >= interval)) {
+        sendTelemetry(raw, baseline, state);
+        lastTx = millis();
+    }
+
+    delay(20);
+}
