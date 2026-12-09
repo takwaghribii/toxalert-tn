@@ -5,7 +5,7 @@
 [![Target: Gabès](https://img.shields.io/badge/Deployment-Gab%C3%A8s%2C%20Tunisia-red.svg)](#)
 [![Simulation: Wokwi](https://img.shields.io/badge/Simulation-Wokwi%20ESP32-green.svg)](https://wokwi.com)
 
-> **ToxAlert TN** is an offline-first, low-cost early-warning network for toxic industrial gas leaks ($\text{SO}_2$, $\text{NO}_2$, $\text{CO}$, and particulate smoke). Designed for industrial hotspots in Tunisia (e.g., Gabès, Sfax, Bizerte), the system provides sub-minute edge hazard detection, local LCD + siren alarms, and trilingual SMS/voice evacuation alerts to Civil Protection (ONPC) and vulnerable communities.
+> **ToxAlert TN** is an offline-first, low-cost early-warning network for toxic industrial gas leaks ($\text{SO}_2$, $\text{NO}_2$, $\text{CO}$, and particulate smoke). Designed for industrial hotspots in Tunisia (e.g., Gabès, Sfax, Bizerte), the system provides sub-minute edge hazard detection, local LCD 1602 I2C + tri-color LED indicators, dashboard sirens, and trilingual SMS/voice evacuation alerts to Civil Protection (ONPC) and vulnerable communities.
 
 ---
 
@@ -22,8 +22,8 @@ See [docs/architecture.md](docs/architecture.md) for detailed pinouts, communica
 ```text
 toxalert/
 ├── firmware/
-│   ├── real_sentinel_lcd/          # Physical hardware ESP32 + MQ-135 + 16x2 I2C LCD
-│   │   ├── real_sentinel_lcd.ino   # Real Wi-Fi, 10s warm-up calibration, LCD & MQTT
+│   ├── real_sentinel_lcd/          # Physical hardware ESP32 + MQ-135 (10k/20k divider) + LCD 1602 I2C
+│   │   ├── real_sentinel_lcd.ino   # GPIO 34 ADC, GPIO 25/26/27 LEDs, GPIO 21/22 LCD, MQTT
 │   │   └── libraries.txt           # PubSubClient, LiquidCrystal I2C
 │   ├── sentinel_node/              # Wokwi screening node simulation
 │   │   ├── sentinel_node.ino       # Edge FSM, median filter, adaptive baseline

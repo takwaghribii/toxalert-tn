@@ -177,12 +177,12 @@
         <tr><td>Application Area</td><td>Public Health &amp; Emergency Monitoring (SO₂, NO₂, CO, Smoke &amp; VOCs)</td></tr>
         <tr><td>Target Deployment</td><td>Gabès Industrial Complex &amp; Chott Esselem Sector (Tunisia)</td></tr>
         <tr><td>Primary End Users</td><td>Civil Protection (ONPC), Municipalities, Schools, Clinics &amp; Local Residents</td></tr>
-        <tr><td>Prototype Hardware</td><td>ESP32 DevKit + MQ-135 Gas Sensor + 16×2 I2C LCD + LEDs + 950 Hz Buzzer</td></tr>
+        <tr><td>Prototype Hardware</td><td>ESP32 DevKit + MQ-135 (10kΩ/20kΩ Divider) + LCD 1602 I2C + Status LEDs</td></tr>
       </table>
     </div>
 
     <div class="abstract-box">
-      <strong>Abstract —</strong> ToxAlert TN is an offline-first, ultra-low-cost early-warning network for toxic gas leaks near heavy industrial zones in Tunisia. Bridging the four failure links in hazard alerting (<em>Detect, Communicate, Coordinate, Enable Response</em>), the system pairs a two-tier ESP32 sensing grid with adaptive edge DSP, two-node anti-false-alarm voting, resilient LoRaWAN/MQTT/GSM communications, and a trilingual (Arabic, French, English) GIS tactical dashboard. In Phase 2, the architecture was realized as a working physical ESP32 + MQ-135 + 16×2 I2C LCD node streaming live telemetry over MQTT to the interactive ONPC dashboard.
+      <strong>Abstract —</strong> ToxAlert TN is an offline-first, ultra-low-cost early-warning network for toxic gas leaks near heavy industrial zones in Tunisia. Bridging the four failure links in hazard alerting (<em>Detect, Communicate, Coordinate, Enable Response</em>), the system pairs a two-tier ESP32 sensing grid with adaptive edge DSP, two-node anti-false-alarm voting, resilient LoRaWAN/MQTT/GSM communications, and a trilingual (Arabic, French, English) GIS tactical dashboard. In Phase 2, the architecture was realized as a working physical ESP32 + MQ-135 + LCD 1602 I2C node streaming live telemetry over MQTT to the interactive ONPC dashboard.
     </div>
 
     <h2>1. Problem Statement &amp; Phase 2 Objectives</h2>
@@ -190,7 +190,7 @@
     <ul>
       <li><strong>Edge Noise Rejection:</strong> 5-sample median filtering + slow Exponential Moving Average (EMA) baseline tracking.</li>
       <li><strong>Two-Node Confirmation Rule:</strong> Single-node elevation issues a pre-alert <code>WATCH</code>; 2 Sentinel nodes (or 1 electrochemical Reference node) within 60 s trigger a full <code>ALARM</code>.</li>
-      <li><strong>Offline-First Continuity:</strong> Local LCD, status LEDs, and 950 Hz piezo sirens operate even when Wi-Fi or backhaul drops, while the production gateway falls back to SIM800L GSM SMS and 30-day flash buffering.</li>
+      <li><strong>Offline-First Continuity:</strong> Local LCD 1602 I2C and tri-color LEDs operate even when Wi-Fi or backhaul drops, while the production gateway falls back to SIM800L GSM SMS and 30-day flash buffering.</li>
       <li><strong>Accessible Public Alerts:</strong> Trilingual alerts (Arabic RTL, French, English) with priority dispatch for schools and hospitals in under 60 seconds.</li>
     </ul>
 
@@ -230,9 +230,9 @@
   <!-- Sentinel Node -->
   <rect x="48" y="146" width="284" height="156" rx="10" fill="#111c33" stroke="#38bdf8" stroke-width="1.2"/>
   <text x="190" y="168" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Sentinel Nodes (x6 Fence-line)</text>
-  <text x="64" y="190" fill="#cbd5e1" font-size="11.5">• ESP32 DevKit V1 + MQ-135 (GPIO 34)</text>
-  <text x="64" y="210" fill="#cbd5e1" font-size="11.5">• 16x2 I2C LCD Display (SDA 21 / SCL 22)</text>
-  <text x="64" y="230" fill="#cbd5e1" font-size="11.5">• Status LEDs (16/17/18) + Siren (19)</text>
+  <text x="64" y="190" fill="#cbd5e1" font-size="11.5">• ESP32 + MQ-135 (10k/20k -&gt; GPIO 34)</text>
+  <text x="64" y="210" fill="#cbd5e1" font-size="11.5">• LCD 1602 I2C (SDA 21 / SCL 22, 5V)</text>
+  <text x="64" y="230" fill="#cbd5e1" font-size="11.5">• LEDs (GPIO 25/26/27 via 220 Ohm)</text>
   <text x="64" y="250" fill="#cbd5e1" font-size="11.5">• Edge DSP: 5-pt Median + EMA Baseline</text>
   <text x="64" y="270" fill="#10b981" font-size="11.5" font-weight="600">• FSM: NORMAL -&gt; WATCH -&gt; ALARM</text>
   <text x="64" y="290" fill="#94a3b8" font-size="11">• Power: Solar 5V/2W + LiFePO4 3.2V (72h)</text>
@@ -320,142 +320,147 @@
         <tr><th>FSM State</th><th>Trigger Condition</th><th>Hardware Action</th><th>Dashboard &amp; Public Action</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>NORMAL (0x01)</strong></td><td><code>excess &le; +250 ADC</code></td><td>Green LED ON, EMA baseline tracks ambient drift, <code>SAFE</code> on 16×2 LCD</td><td>Cyan 360° radar on GPS map, green Standby badge, live speedometer dial</td></tr>
-        <tr><td><strong>WATCH (0x02)</strong></td><td><code>excess &gt; +250 ADC</code></td><td>Yellow LED ON, baseline frozen, <code>WATCH</code> on LCD, fast 800 ms telemetry</td><td>Amber 360° radar + 450 m caution plume, Watch (1/2 Nodes) pre-alert</td></tr>
-        <tr><td><strong>ALARM (0x03)</strong></td><td><code>excess &gt; +700 ADC</code> or 2nd node confirms</td><td>Red LED ON, 950 Hz siren active, <code>ALARM!</code> on LCD</td><td>Red 360° radar + hazard plume, SLA stopwatch, sirens, AR/FR/EN SMS alert</td></tr>
+        <tr><td><strong>NORMAL (0x01)</strong></td><td><code>excess &le; +250 ADC</code></td><td>Green LED (<code>GPIO 25</code>) ON, EMA tracks ambient drift, <code>SAFE</code> on LCD 1602 I2C</td><td>Cyan 360° radar on GPS map, green Standby badge, live speedometer dial</td></tr>
+        <tr><td><strong>WATCH (0x02)</strong></td><td><code>excess &gt; +250 ADC</code></td><td>Yellow LED (<code>GPIO 26</code>) ON, baseline frozen, <code>WATCH</code> on LCD, fast 800 ms telemetry</td><td>Amber 360° radar + 450 m caution plume, Watch (1/2 Nodes) pre-alert</td></tr>
+        <tr><td><strong>ALARM (0x03)</strong></td><td><code>excess &gt; +700 ADC</code> or 2nd node confirms</td><td>Red LED (<code>GPIO 27</code>) ON, <code>ALARM!</code> on LCD, fast priority uplink</td><td>Red 360° radar + hazard plume, SLA stopwatch, dashboard siren, AR/FR/EN SMS alert</td></tr>
       </tbody>
     </table>
 
     <div class="page-break"></div>
 
     <h2>3. Hardware Prototype &amp; Circuit Diagram</h2>
-    <p>The physical Phase 2 prototype implements a Sentinel Node on an ESP32 DevKit V1 connected to an MQ-135 gas sensor, a 16×2 I2C LCD display (auto-detecting <code>0x27</code> / <code>0x3F</code>), three indicator LEDs, and a piezo siren (<code>firmware/real_sentinel_lcd/real_sentinel_lcd.ino</code>). Two complementary Wokwi virtual nodes validate multi-node telemetry and OLED/strobe behavior.</p>
+    <p>The physical Phase 2 prototype implements a Sentinel Node on an ESP32 DevKit connected to an MQ-135 gas module (with an <code>R1 = 10 kΩ / R2 = 20 kΩ</code> voltage divider protecting the 3.3V ADC input), an LCD 1602 I2C display (auto-detecting <code>0x27</code> / <code>0x3F</code>), and three 220 Ω-protected status LEDs (<code>firmware/real_sentinel_lcd/real_sentinel_lcd.ino</code>).</p>
 
     <div class="diagram-box">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="Segoe UI, Arial, sans-serif">
   <rect width="1100" height="660" fill="#070c17" rx="16"/>
 
   <!-- Title -->
-  <text x="550" y="40" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">ToxAlert TN — Physical Sentinel Node Circuit Diagram (ESP32 + MQ-135 + 16x2 I2C LCD)</text>
-  <text x="550" y="64" text-anchor="middle" fill="#94a3b8" font-size="13">Firmware: firmware/real_sentinel_lcd/real_sentinel_lcd.ino | ADC 12-bit (0-4095) | HiveMQ Wi-Fi MQTT</text>
+  <text x="550" y="40" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">ToxAlert TN — Physical Sentinel Node Circuit (ESP32 + MQ135 + LCD 1602 I2C)</text>
+  <text x="550" y="64" text-anchor="middle" fill="#94a3b8" font-size="13">Firmware: firmware/real_sentinel_lcd/real_sentinel_lcd.ino | 10k/20k Divider on GPIO34 | LEDs on GPIO25/26/27</text>
 
   <!-- Central ESP32 DevKit Board -->
-  <rect x="420" y="135" width="260" height="390" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-  <rect x="495" y="115" width="110" height="32" rx="6" fill="#94a3b8"/>
-  <text x="550" y="136" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">MICRO-USB / 5V</text>
-  <rect x="465" y="168" width="170" height="90" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-  <text x="550" y="206" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700">ESP32</text>
-  <text x="550" y="226" text-anchor="middle" fill="#38bdf8" font-size="12">DevKit V1 (3.3V Logic)</text>
-  <text x="550" y="244" text-anchor="middle" fill="#94a3b8" font-size="10.5">240 MHz Dual-Core + Wi-Fi</text>
+  <rect x="420" y="125" width="260" height="410" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <rect x="495" y="105" width="110" height="30" rx="6" fill="#94a3b8"/>
+  <text x="550" y="124" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">USB / VIN (5V)</text>
+  <rect x="465" y="154" width="170" height="84" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="550" y="190" text-anchor="middle" fill="#e2e8f0" font-size="17" font-weight="700">ESP32</text>
+  <text x="550" y="210" text-anchor="middle" fill="#38bdf8" font-size="12">DevKit (3.3V Logic)</text>
+  <text x="550" y="228" text-anchor="middle" fill="#94a3b8" font-size="10.5">240 MHz Dual-Core + Wi-Fi</text>
 
   <!-- Left Pins on ESP32 -->
-  <rect x="408" y="280" width="95" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
-  <text x="455" y="297" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">VIN (5V)</text>
+  <rect x="408" y="256" width="100" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="458" y="273" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">VIN (5V)</text>
 
-  <rect x="408" y="320" width="95" height="26" rx="5" fill="#7c2d12" stroke="#f97316"/>
-  <text x="455" y="337" text-anchor="middle" fill="#fed7aa" font-size="11" font-weight="700">3V3 (3.3V)</text>
+  <rect x="408" y="298" width="100" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="458" y="315" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
 
-  <rect x="408" y="360" width="95" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
-  <text x="455" y="377" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
+  <rect x="408" y="352" width="100" height="26" rx="5" fill="#164e63" stroke="#00f2fe"/>
+  <text x="458" y="369" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">GPIO 34 (ADC)</text>
 
-  <rect x="408" y="405" width="95" height="26" rx="5" fill="#164e63" stroke="#00f2fe"/>
-  <text x="455" y="422" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">GPIO 34 (ADC)</text>
+  <rect x="408" y="428" width="100" height="26" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+  <text x="458" y="445" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700">GPIO 21 (SDA)</text>
 
-  <rect x="408" y="450" width="95" height="26" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
-  <text x="455" y="467" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700">GPIO 21 (SDA)</text>
-
-  <rect x="408" y="485" width="95" height="26" rx="5" fill="#312e81" stroke="#818cf8"/>
-  <text x="455" y="502" text-anchor="middle" fill="#c7d2fe" font-size="11" font-weight="700">GPIO 22 (SCL)</text>
+  <rect x="408" y="472" width="100" height="26" rx="5" fill="#312e81" stroke="#818cf8"/>
+  <text x="458" y="489" text-anchor="middle" fill="#c7d2fe" font-size="11" font-weight="700">GPIO 22 (SCL)</text>
 
   <!-- Right Pins on ESP32 -->
-  <rect x="597" y="280" width="95" height="26" rx="5" fill="#064e3b" stroke="#10b981"/>
-  <text x="645" y="297" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">GPIO 16</text>
+  <rect x="592" y="256" width="100" height="26" rx="5" fill="#064e3b" stroke="#10b981"/>
+  <text x="642" y="273" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">GPIO 25</text>
 
-  <rect x="597" y="325" width="95" height="26" rx="5" fill="#78350f" stroke="#fbbf24"/>
-  <text x="645" y="342" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">GPIO 17</text>
+  <rect x="592" y="316" width="100" height="26" rx="5" fill="#78350f" stroke="#fbbf24"/>
+  <text x="642" y="333" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">GPIO 26</text>
 
-  <rect x="597" y="370" width="95" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
-  <text x="645" y="387" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">GPIO 18</text>
+  <rect x="592" y="376" width="100" height="26" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="642" y="393" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">GPIO 27</text>
 
-  <rect x="597" y="425" width="95" height="26" rx="5" fill="#4c1d95" stroke="#c084fc"/>
-  <text x="645" y="442" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">GPIO 19</text>
+  <rect x="592" y="452" width="100" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="642" y="469" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
 
-  <rect x="597" y="475" width="95" height="26" rx="5" fill="#0f172a" stroke="#94a3b8"/>
-  <text x="645" y="492" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
+  <!-- TOP LEFT: MQ-135 Gas Sensor + Divider -->
+  <rect x="40" y="125" width="265" height="205" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="172" y="152" text-anchor="middle" fill="#34d399" font-size="15" font-weight="700">MQ-135 Gas Module</text>
+  <text x="172" y="172" text-anchor="middle" fill="#94a3b8" font-size="11.5">Detects SO2, NH3, Smoke, VOCs</text>
+  <text x="60" y="202" fill="#fca5a5" font-size="12" font-weight="600">• VCC ---&gt; 5V (ESP32 VIN)</text>
+  <text x="60" y="224" fill="#cbd5e1" font-size="12" font-weight="600">• GND ---&gt; Common GND</text>
+  <text x="60" y="246" fill="#67e8f9" font-size="12" font-weight="600">• AO  ---&gt; Divider to GPIO 34</text>
+  <rect x="56" y="264" width="234" height="52" rx="8" fill="#0b2936" stroke="#00f2fe" stroke-width="1.2"/>
+  <text x="173" y="285" text-anchor="middle" fill="#a5f3fc" font-size="11.5" font-weight="700">3.3V ADC Voltage Divider</text>
+  <text x="173" y="304" text-anchor="middle" fill="#e2e8f0" font-size="11">R1 = 10 kOhm (AO-&gt;34) | R2 = 20 kOhm (34-&gt;GND)</text>
 
-  <!-- TOP LEFT: MQ-135 Gas Sensor -->
-  <rect x="45" y="135" width="280" height="170" rx="12" fill="#0f172a" stroke="#00f2fe" stroke-width="2"/>
-  <text x="185" y="162" text-anchor="middle" fill="#00f2fe" font-size="15" font-weight="700">MQ-135 Gas Sensor Module</text>
-  <text x="185" y="182" text-anchor="middle" fill="#94a3b8" font-size="11.5">Detects SO2, NH3, Smoke, VOCs</text>
-  <text x="65" y="212" fill="#fca5a5" font-size="12" font-weight="600">• VCC  ---&gt; ESP32 VIN (5V heater)</text>
-  <text x="65" y="234" fill="#cbd5e1" font-size="12" font-weight="600">• GND  ---&gt; ESP32 GND</text>
-  <text x="65" y="256" fill="#67e8f9" font-size="12" font-weight="600">• AO   ---&gt; ESP32 GPIO 34 (ADC1)</text>
-  <rect x="60" y="268" width="250" height="26" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1"/>
-  <text x="185" y="285" text-anchor="middle" fill="#bae6fd" font-size="10.5">Tip: Add 1k/2k divider on AO to cap at 3.3V</text>
+  <!-- MQ-135 Wires + Drawn Divider -->
+  <polyline points="305,198 365,198 365,269 408,269" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+  <polyline points="305,220 350,220 350,311 408,311" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <!-- AO to R1 to Node to GPIO34 -->
+  <line x1="305" y1="242" x2="322" y2="242" stroke="#00f2fe" stroke-width="2.2"/>
+  <rect x="322" y="234" width="32" height="16" rx="3" fill="#1e293b" stroke="#00f2fe" stroke-width="1.5"/>
+  <text x="338" y="229" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">10k</text>
+  <polyline points="354,242 380,242 380,365 408,365" fill="none" stroke="#00f2fe" stroke-width="2.4"/>
+  <!-- R2 to GND -->
+  <circle cx="380" cy="365" r="3.5" fill="#00f2fe"/>
+  <line x1="380" y1="365" x2="380" y2="385" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="372" y="385" width="16" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="355" y="403" text-anchor="end" fill="#cbd5e1" font-size="10" font-weight="700">20k</text>
+  <line x1="380" y1="413" x2="380" y2="424" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="370" y1="424" x2="390" y2="424" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="374" y1="428" x2="386" y2="428" stroke="#94a3b8" stroke-width="1.5"/>
 
-  <!-- MQ-135 Wires -->
-  <polyline points="325,210 375,210 375,293 408,293" fill="none" stroke="#ef4444" stroke-width="2.2"/>
-  <polyline points="325,232 360,232 360,373 408,373" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
-  <polyline points="325,254 345,254 345,418 408,418" fill="none" stroke="#00f2fe" stroke-width="2.5"/>
+  <!-- BOTTOM LEFT: LCD 1602 I2C -->
+  <rect x="40" y="362" width="265" height="196" rx="12" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+  <text x="172" y="388" text-anchor="middle" fill="#60a5fa" font-size="15" font-weight="700">LCD 1602 I2C (Afficheur)</text>
+  <rect x="56" y="400" width="233" height="54" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="68" y="422" fill="#6ee7b7" font-family="Consolas, monospace" font-size="13.5" font-weight="700">S1:SAFE    410  </text>
+  <text x="68" y="443" fill="#6ee7b7" font-family="Consolas, monospace" font-size="13.5" font-weight="700">MQTT:OK d:  +0  </text>
 
-  <!-- BOTTOM LEFT: Afficheur LCD 16x2 I2C -->
-  <rect x="45" y="345" width="280" height="215" rx="12" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
-  <text x="185" y="372" text-anchor="middle" fill="#60a5fa" font-size="15" font-weight="700">Afficheur LCD 16x2 (I2C PCF8574)</text>
-  <!-- Mock LCD Screen -->
-  <rect x="65" y="384" width="240" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="77" y="407" fill="#6ee7b7" font-family="Consolas, monospace" font-size="14" font-weight="700">S1:SAFE    410  </text>
-  <text x="77" y="429" fill="#6ee7b7" font-family="Consolas, monospace" font-size="14" font-weight="700">MQTT:OK d:  +0  </text>
-
-  <text x="65" y="466" fill="#cbd5e1" font-size="12" font-weight="600">• GND  ---&gt; ESP32 GND</text>
-  <text x="65" y="488" fill="#fca5a5" font-size="12" font-weight="600">• VCC  ---&gt; ESP32 VIN (5V) / 3V3</text>
-  <text x="65" y="510" fill="#93c5fd" font-size="12" font-weight="600">• SDA  ---&gt; ESP32 GPIO 21</text>
-  <text x="65" y="532" fill="#a5b4fc" font-size="12" font-weight="600">• SCL  ---&gt; ESP32 GPIO 22</text>
-  <text x="185" y="551" text-anchor="middle" fill="#94a3b8" font-size="10.5">Auto-detects I2C address 0x27 or 0x3F</text>
+  <text x="60" y="476" fill="#cbd5e1" font-size="12" font-weight="600">• GND ---&gt; Common GND</text>
+  <text x="60" y="497" fill="#fca5a5" font-size="12" font-weight="600">• VCC ---&gt; 5V (ESP32 VIN)</text>
+  <text x="60" y="518" fill="#93c5fd" font-size="12" font-weight="600">• SDA ---&gt; ESP32 GPIO 21</text>
+  <text x="60" y="539" fill="#a5b4fc" font-size="12" font-weight="600">• SCL ---&gt; ESP32 GPIO 22</text>
 
   <!-- LCD Wires -->
-  <polyline points="325,506 408,463" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
-  <polyline points="325,528 408,498" fill="none" stroke="#818cf8" stroke-width="2.2"/>
+  <polyline points="305,514 345,514 345,441 408,441" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+  <polyline points="305,535 358,535 358,485 408,485" fill="none" stroke="#818cf8" stroke-width="2.2"/>
 
-  <!-- TOP RIGHT: 3-Color Status LEDs -->
-  <rect x="775" y="135" width="280" height="225" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
-  <text x="915" y="162" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">Local Visual Indicators</text>
-  <text x="915" y="182" text-anchor="middle" fill="#94a3b8" font-size="11.5">(Each LED via 220 Ohm resistor to GND)</text>
+  <!-- RIGHT: 3-Color Status LEDs with 220 Ohm resistors -->
+  <rect x="755" y="185" width="305" height="315" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+  <text x="907" y="214" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="700">Status LEDs (via 220 Ohm)</text>
+  <text x="907" y="234" text-anchor="middle" fill="#94a3b8" font-size="11.5">Cathodes (-) tied to common GND rail</text>
 
-  <circle cx="805" cy="222" r="10" fill="#10b981" stroke="#6ee7b7" stroke-width="2"/>
-  <text x="826" y="227" fill="#a7f3d0" font-size="12.5" font-weight="600">Green LED (SAFE) -&gt; GPIO 16</text>
+  <!-- Green LED -->
+  <line x1="692" y1="269" x2="775" y2="269" stroke="#10b981" stroke-width="2.2"/>
+  <rect x="775" y="261" width="36" height="16" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="793" y="255" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">220 Ω</text>
+  <line x1="811" y1="269" x2="835" y2="269" stroke="#10b981" stroke-width="2.2"/>
+  <circle cx="848" cy="269" r="11" fill="#10b981" stroke="#6ee7b7" stroke-width="2"/>
+  <text x="870" y="274" fill="#a7f3d0" font-size="12.5" font-weight="600">Green (SAFE) -&gt; GPIO 25</text>
 
-  <circle cx="805" cy="266" r="10" fill="#fbbf24" stroke="#fde68a" stroke-width="2"/>
-  <text x="826" y="271" fill="#fde68a" font-size="12.5" font-weight="600">Yellow LED (WATCH) -&gt; GPIO 17</text>
+  <!-- Yellow LED -->
+  <line x1="692" y1="329" x2="775" y2="329" stroke="#fbbf24" stroke-width="2.2"/>
+  <rect x="775" y="321" width="36" height="16" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="793" y="315" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">220 Ω</text>
+  <line x1="811" y1="329" x2="835" y2="329" stroke="#fbbf24" stroke-width="2.2"/>
+  <circle cx="848" cy="329" r="11" fill="#fbbf24" stroke="#fde68a" stroke-width="2"/>
+  <text x="870" y="334" fill="#fde68a" font-size="12.5" font-weight="600">Yellow (WATCH) -&gt; GPIO 26</text>
 
-  <circle cx="805" cy="310" r="10" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
-  <text x="826" y="315" fill="#fca5a5" font-size="12.5" font-weight="600">Red LED (ALARM) -&gt; GPIO 18</text>
+  <!-- Red LED -->
+  <line x1="692" y1="389" x2="775" y2="389" stroke="#ef4444" stroke-width="2.2"/>
+  <rect x="775" y="381" width="36" height="16" rx="3" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="793" y="375" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">220 Ω</text>
+  <line x1="811" y1="389" x2="835" y2="389" stroke="#ef4444" stroke-width="2.2"/>
+  <circle cx="848" cy="389" r="11" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+  <text x="870" y="394" fill="#fca5a5" font-size="12.5" font-weight="600">Red (ALARM) -&gt; GPIO 27</text>
 
-  <text x="915" y="345" text-anchor="middle" fill="#94a3b8" font-size="11">All LED cathodes (-) -&gt; ESP32 GND</text>
-
-  <!-- LED Wires -->
-  <polyline points="692,293 740,293 740,222 775,222" fill="none" stroke="#10b981" stroke-width="2.2"/>
-  <polyline points="692,338 750,338 750,266 775,266" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
-  <polyline points="692,383 760,383 760,310 775,310" fill="none" stroke="#ef4444" stroke-width="2.2"/>
-
-  <!-- BOTTOM RIGHT: Acoustic Siren Buzzer -->
-  <rect x="775" y="395" width="280" height="165" rx="12" fill="#0f172a" stroke="#c084fc" stroke-width="2"/>
-  <text x="915" y="424" text-anchor="middle" fill="#e9d5ff" font-size="15" font-weight="700">Acoustic Alarm Siren (Buzzer)</text>
-  <text x="795" y="458" fill="#d8b4fe" font-size="12.5" font-weight="600">• Signal (+) ---&gt; ESP32 GPIO 19</text>
-  <text x="795" y="482" fill="#cbd5e1" font-size="12.5" font-weight="600">• Ground (-) ---&gt; ESP32 GND</text>
-  <text x="795" y="514" fill="#94a3b8" font-size="11.5">Triggers 950 Hz warning tone immediately</text>
-  <text x="795" y="534" fill="#94a3b8" font-size="11.5">when state enters ALARM (offline-capable).</text>
-
-  <!-- Buzzer Wires -->
-  <polyline points="692,438 775,438" fill="none" stroke="#c084fc" stroke-width="2.2"/>
-  <polyline points="692,488 775,488" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <!-- Common GND Rail -->
+  <polyline points="692,465 1035,465 1035,269 1020,269" fill="none" stroke="#94a3b8" stroke-width="2"/>
+  <text x="895" y="454" text-anchor="middle" fill="#cbd5e1" font-size="11.5">All LED Cathodes (-) &amp; GND Rails Tied Together</text>
 
   <!-- Bottom Safety Note -->
-  <rect x="45" y="582" width="1010" height="54" rx="10" fill="#111827" stroke="#334155"/>
-  <text x="550" y="606" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Live Telemetry Sync: ESP32 publishes JSON every 2.0s (Normal) / 0.8s (Watch &amp; Alarm) to broker.hivemq.com:1883</text>
-  <text x="550" y="625" text-anchor="middle" fill="#94a3b8" font-size="11.5">Demo Safety Protocol: Test MQ-135 using alcohol hand sanitizer vapor in a sealed plastic bag (zero toxic gas exposure).</text>
+  <rect x="40" y="582" width="1020" height="54" rx="10" fill="#111827" stroke="#334155"/>
+  <text x="550" y="605" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Live Telemetry Sync: ESP32 publishes JSON every 2.0s (Normal) / 0.8s (Watch &amp; Alarm) to broker.hivemq.com:1883</text>
+  <text x="550" y="624" text-anchor="middle" fill="#94a3b8" font-size="11.5">Voltage protection: R1=10 kOhm / R2=20 kOhm scales 5V MQ-135 AO safely down to 3.33V max on ESP32 GPIO 34.</text>
 </svg>
 
-      <div class="caption">Figure 2: Physical Sentinel Node wiring schematic (ESP32 + MQ-135 + 16×2 I2C LCD + LEDs + Buzzer).</div>
+      <div class="caption">Figure 2: Physical Sentinel Node wiring schematic (ESP32 + MQ-135 with 10kΩ/20kΩ divider + LCD 1602 I2C + LEDs).</div>
     </div>
 
     <table class="data">
@@ -463,10 +468,9 @@
         <tr><th>Component</th><th>Signal / Interface</th><th>ESP32 GPIO</th><th>Implementation Role</th></tr>
       </thead>
       <tbody>
-        <tr><td>MQ-135 Gas Sensor</td><td><code>AO</code> (12-bit ADC1)</td><td><code>GPIO 34</code></td><td>Reads ambient gas voltage (<code>0–4095</code>); 10 s demo warm-up &amp; 20-sample baseline lock</td></tr>
-        <tr><td>16×2 I2C LCD</td><td><code>SDA / SCL</code> (I²C)</td><td><code>GPIO 21 / 22</code></td><td>Displays live state, raw ADC, MQTT link status, and excess above baseline</td></tr>
-        <tr><td>Status LEDs</td><td>Digital Out (+220 Ω)</td><td><code>GPIO 16, 17, 18</code></td><td>Local Safe (Green), Watch (Yellow), Alarm (Red) indication</td></tr>
-        <tr><td>Piezo Buzzer</td><td>PWM <code>tone()</code></td><td><code>GPIO 19</code></td><td>Autonomous 950 Hz local warning siren during <code>ALARM</code></td></tr>
+        <tr><td>MQ-135 Gas Module</td><td><code>AO</code> via <code>10kΩ / 20kΩ</code> divider</td><td><code>GPIO 34</code> (12-bit ADC1)</td><td>Reads safe 0–3.33V gas signal (<code>0–4095</code>); 10 s warm-up &amp; 20-sample baseline lock</td></tr>
+        <tr><td>LCD 1602 I2C</td><td><code>VCC (5V) / GND / SDA / SCL</code></td><td><code>GPIO 21 / GPIO 22</code></td><td>Displays live state, raw ADC, MQTT link status, and excess above baseline</td></tr>
+        <tr><td>Status LEDs (220 Ω)</td><td>Green / Yellow / Red Anodes (+)</td><td><code>GPIO 25 / 26 / 27</code></td><td>Local Safe (Green), Watch (Yellow), Alarm (Red) indication; cathodes to common GND</td></tr>
       </tbody>
     </table>
 
@@ -476,7 +480,7 @@
         <tr><th>Test Case</th><th>Safe Test Procedure</th><th>Verified Result</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Physical Gas Sensing</strong></td><td>Expose MQ-135 to sealed-bag alcohol hand sanitizer vapor (non-toxic surrogate)</td><td>LCD and LEDs step cleanly <code>SAFE</code> → <code>WATCH</code> → <code>ALARM</code>; HiveMQ JSON updates dashboard in &lt; 1 s</td></tr>
+        <tr><td><strong>Physical Gas Sensing</strong></td><td>Expose MQ-135 to sealed-bag alcohol hand sanitizer vapor (non-toxic surrogate)</td><td>LCD and LEDs (<code>25/26/27</code>) step cleanly <code>SAFE</code> → <code>WATCH</code> → <code>ALARM</code>; HiveMQ JSON updates dashboard in &lt; 1 s</td></tr>
         <tr><td><strong>Two-Node Confirmation</strong></td><td>Trigger <code>Simulate Node 2 Leak</code> in GIS controls</td><td>Enters amber <code>WATCH (1/2 NODES)</code> at t = 0 s, then upgrades to <code>CRITICAL ALARM</code> upon sector dispersion</td></tr>
         <tr><td><strong>Node Crash Watchdog</strong></td><td>Unplug ESP32 or click <code>Test Sensor Crash</code></td><td>Heartbeat timeout flags <code>NODE OFFLINE: SENTINEL_01</code> banner and greys node icon on map</td></tr>
         <tr><td><strong>Dashboard Accessibility</strong></td><td>Switch language &amp; theme controls</td><td>Full EN / FR / AR (RTL) translation + Dark Tactical &amp; High-Contrast Bright modes verified</td></tr>
@@ -488,7 +492,7 @@
     <ul>
       <li><strong>Agile Sprints &amp; Version Control:</strong> Iterative two-week sprints tracked in Git, progressing from Phase 1 requirements and Wokwi simulation to physical hardware integration and UI hardening.</li>
       <li><strong>Systems Engineering (V-Model / MBSE):</strong> Traceable system requirements (<code>R1–R10</code>: &lt; 60 s SMS SLA, 72 h LiFePO4 + solar autonomy, 30 min technician swap) validated directly against prototype benchmarks.</li>
-      <li><strong>Risk Management (FMEA &amp; ISO 31000):</strong> Mitigates sensor drift (adaptive EMA), false positives (two-node voting + 3-cycle hysteresis), and connectivity loss (non-blocking local alarm + GSM fallback).</li>
+      <li><strong>Risk Management (FMEA &amp; ISO 31000):</strong> Mitigates sensor drift (adaptive EMA), false positives (two-node voting + 3-cycle hysteresis), and connectivity loss (non-blocking local LEDs/LCD + GSM fallback).</li>
     </ul>
 
     <h3>5.2 Business Model, BOM &amp; Market Viability</h3>

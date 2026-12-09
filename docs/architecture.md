@@ -43,29 +43,30 @@ Visual diagram files ready for slides and documentation:
 
 | Tier | Hardware | Role | Sampling & Edge Logic |
 |---|---|---|---|
-| **Sentinel Nodes (×6)** | ESP32 DevKit V1, MQ-135, 16×2 I2C LCD, 3× LEDs (Green/Yellow/Red), 950 Hz Buzzer | Dense low-cost fence-line & neighborhood screening | 5-sample insertion-sort median filter, adaptive EMA baseline (`0.998 * base + 0.002 * raw` only in `NORMAL`), hysteresis recovery (3 cycles) |
+| **Sentinel Nodes (×6)** | ESP32 DevKit V1, MQ-135 (`10k/20k` divider $\rightarrow$ `GPIO 34`), LCD 1602 I2C, 3× LEDs (`GPIO 25/26/27` via `220 Ω`) | Dense low-cost fence-line & neighborhood screening | 5-sample insertion-sort median filter, adaptive EMA baseline (`0.998 * base + 0.002 * raw` only in `NORMAL`), hysteresis recovery (3 cycles) |
 | **Reference Nodes (×2)** | ESP32-WROOM, Electrochemical SO₂/NO₂/CO, PM2.5/PM10, BME280, OLED SSD1306, Strobe, 105 dB Siren | High-specificity confirmation near source & housing | Temperature/humidity compensation, 30 s fast sampling, local audiovisual warning |
 
 ### Edge Finite State Machine (FSM)
-1. **`NORMAL` (`0x01 Standby`)**: `excess <= THRESHOLD_WATCH` (default `250` ADC). Adaptive EMA tracks slow ambient drift. Cyan radar on GIS dashboard; green LED on hardware.
-2. **`WATCH` (`0x02 Pre-Alert`)**: `excess > 250` ADC. Freezes baseline adaptation so the leak does not get absorbed as "normal". Amber radar + amber caution zone plume (`450 m`) on GIS map; yellow LED + `WATCH` on LCD.
-3. **`ALARM` (`0x03 Critical`)**: `excess > 700` ADC (or confirmed via Two-Node rule). Red radar + red hazard plume + local 950 Hz siren + trilingual citizen SMS & priority dispatch (`< 60 s`).
+1. **`NORMAL` (`0x01 Standby`)**: `excess <= THRESHOLD_WATCH` (default `250` ADC). Adaptive EMA tracks slow ambient drift. Cyan radar on GIS dashboard; green LED (`GPIO 25`) on hardware.
+2. **`WATCH` (`0x02 Pre-Alert`)**: `excess > 250` ADC. Freezes baseline adaptation so the leak does not get absorbed as "normal". Amber radar + amber caution zone plume (`450 m`) on GIS map; yellow LED (`GPIO 26`) + `WATCH` on LCD.
+3. **`ALARM` (`0x03 Critical`)**: `excess > 700` ADC (or confirmed via Two-Node rule). Red radar + red hazard plume + red LED (`GPIO 27`) + dashboard siren + trilingual citizen SMS & priority dispatch (`< 60 s`).
 
 ---
 
-## 3. Physical ESP32 + Afficheur LCD Wiring (`real_sentinel_lcd.ino`)
+## 3. Physical ESP32 + LCD 1602 I2C Wiring (`real_sentinel_lcd.ino`)
 
 | Component | Module Pin | ESP32 GPIO | Notes |
 |---|---|---|---|
-| **MQ-135 Gas Sensor** | `VCC` | `VIN (5V)` | Internal sensor heater requires 5V |
-| | `GND` | `GND` | Common ground |
-| | `AO` | `GPIO 34` | Input-only 12-bit ADC1 (`0–4095`). Recommended: simple `1kΩ / 2kΩ` voltage divider if `AO` exceeds `3.3V` |
-| **16×2 I2C LCD (Afficheur)** | `GND` | `GND` | Common ground |
-| | `VCC` | `VIN (5V)` | Or `3V3` depending on contrast potentiometer |
+| **MQ-135 Gas Module** | `VCC` | `VIN (5V)` | Internal sensor heater requires 5V |
+| | `GND` | `GND` | Common GND rail |
+| | `AO` | `GPIO 34` | Via voltage divider (`R1 = 10 kΩ` from `AO` to `GPIO 34`, `R2 = 20 kΩ` from `GPIO 34` to `GND`) capping 5V analog signal safely to `3.33V` max |
+| **LCD 1602 I2C (Afficheur)** | `GND` | `GND` | Common GND rail |
+| | `VCC` | `VIN (5V)` | Backlight & I2C module supply |
 | | `SDA` | `GPIO 21` | Default ESP32 I2C Data |
 | | `SCL` | `GPIO 22` | Default ESP32 I2C Clock (auto-detects `0x27` / `0x3F`) |
-| **Status LEDs (+ 220 Ω)** | Anode (+) | `GPIO 16 / 17 / 18` | Green (`16`), Yellow (`17`), Red (`18`) |
-| **Piezo Buzzer** | Signal (+) | `GPIO 19` | 950 Hz local warning tone during `ALARM` |
+| **Status LEDs (+ 220 Ω each)** | Green (`SAFE`) | `GPIO 25` | Cathode (-) to common `GND` rail |
+| | Yellow (`WATCH`) | `GPIO 26` | Cathode (-) to common `GND` rail |
+| | Red (`ALARM`) | `GPIO 27` | Cathode (-) to common `GND` rail |
 
 ---
 

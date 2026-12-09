@@ -1,14 +1,22 @@
 /*
- * ToxAlert TN - Real Hardware Sentinel Node Firmware (ESP32 + MQ-135 + 16x2 I2C LCD)
+ * ToxAlert TN - Real Hardware Sentinel Node Firmware (ESP32 + MQ-135 + LCD 1602 I2C)
  * Target: ESP32 DevKit V1 / DevKitC (Physical Prototype)
  * Compatible Dashboard: dashboard/index.html & dashboard.html (HiveMQ MQTT)
  *
+ * EXACT HARDWARE WIRING:
+ *   - MQ-135 VCC   -> ESP32 VIN (5V)
+ *   - MQ-135 GND   -> ESP32 GND
+ *   - MQ-135 AO    -> Voltage Divider (R1 = 10 kOhm to AO, R2 = 20 kOhm to GND) -> GPIO 34
+ *   - Green LED    -> 220 Ohm -> GPIO 25 (SAFE)
+ *   - Yellow LED   -> 220 Ohm -> GPIO 26 (WATCH)
+ *   - Red LED      -> 220 Ohm -> GPIO 27 (ALARM)
+ *   - LCD 1602 I2C -> GND -> GND, VCC -> 5V (VIN), SDA -> GPIO 21, SCL -> GPIO 22
+ *
  * BEFORE FLASHING:
- *   1. Replace WIFI_SSID and WIFI_PASS with your Wi-Fi or Phone Hotspot credentials.
+ *   1. Replace WIFI_SSID and WIFI_PASS below with your Wi-Fi or Phone Hotspot credentials.
  *   2. Install Arduino Libraries:
  *        - PubSubClient (by Nick O'Leary)
  *        - LiquidCrystal I2C (by Frank de Brabander)
- *   3. Check pin wiring below (or update #define pins to match your breadboard).
  */
 
 #include <Arduino.h>
@@ -29,13 +37,16 @@ const float NODE_LAT    = 33.9145f;
 const float NODE_LON    = 10.0880f;
 
 // ===================== 2. HARDWARE PINS ==========================
-#define PIN_GAS_ADC       34   // MQ-135 Analog Out (use 3.3V-safe divider if powered by 5V)
-#define PIN_LED_SAFE      16   // Green LED
-#define PIN_LED_WATCH     17   // Yellow LED
-#define PIN_LED_ALARM     18   // Red LED
-#define PIN_BUZZER        19   // Active/Passive Piezo Buzzer
-#define PIN_SDA           21   // I2C LCD SDA
-#define PIN_SCL           22   // I2C LCD SCL
+#define PIN_GAS_ADC       34   // MQ-135 AO via 10k/20k voltage divider (0-3.33V safe)
+#define PIN_LED_SAFE      25   // Green LED (via 220 Ohm to GND)
+#define PIN_LED_WATCH     26   // Yellow LED (via 220 Ohm to GND)
+#define PIN_LED_ALARM     27   // Red LED (via 220 Ohm to GND)
+#define PIN_SDA           21   // LCD 1602 I2C SDA
+#define PIN_SCL           22   // LCD 1602 I2C SCL
+
+// Optional buzzer support (set to true only if a piezo buzzer is wired on PIN_BUZZER)
+#define ENABLE_BUZZER     false
+#define PIN_BUZZER        19
 
 // ===================== 3. TUNING & THRESHOLDS ====================
 #define FILTER_WINDOW     5
@@ -98,11 +109,13 @@ void setIndicators(NodeState s) {
     digitalWrite(PIN_LED_WATCH, s == STATE_WATCH  ? HIGH : LOW);
     digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW);
 
+#if ENABLE_BUZZER
     if (s == STATE_ALARM) {
         tone(PIN_BUZZER, 950);
     } else {
         noTone(PIN_BUZZER);
     }
+#endif
 }
 
 void updateLcdDisplay(int raw, float excess, NodeState s) {
@@ -211,7 +224,9 @@ void setup() {
     pinMode(PIN_LED_SAFE, OUTPUT);
     pinMode(PIN_LED_WATCH, OUTPUT);
     pinMode(PIN_LED_ALARM, OUTPUT);
+#if ENABLE_BUZZER
     pinMode(PIN_BUZZER, OUTPUT);
+#endif
 
     Wire.begin(PIN_SDA, PIN_SCL);
     uint8_t lcdAddr = detectLcdAddress();
@@ -232,7 +247,7 @@ void setup() {
 }
 
 void loop() {
-    // Non-blocking connectivity (offline-first: local LEDs/LCD/siren never freeze)
+    // Non-blocking connectivity (offline-first: local LEDs/LCD never freeze)
     connectWiFiStep();
     checkMqttStep();
 
