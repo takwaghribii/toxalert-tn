@@ -31,7 +31,7 @@ ToxAlert TN targets five concrete Phase 2 engineering objectives:
 
 ### 2.1 Four Functional Layers
 1. **Sensing Layer (Two-Tier Grid):**
-   - **Sentinel Nodes (×6 per zone):** Low-cost ESP32 DevKit + MQ-135 gas screening sensor (protected by a `10 kΩ / 20 kΩ` voltage divider on `GPIO 34`) + LCD 1602 I2C (`PCF8574` on `GPIO 21/22`) + 3 status LEDs (`GPIO 25/26/27` via `220 Ω`). Designed for dense fence-line and residential coverage (~48.30 TND / $15.60 USD per node in prototype BOM).
+   - **Sentinel Nodes (×6 per zone):** Low-cost ESP32 DevKit + MQ-135 gas screening sensor (protected by a `10 kΩ / 20 kΩ` voltage divider on `GPIO 34`) + LCD 1602 I2C (`PCF8574` on `GPIO 21/22`) + 3 status LEDs (`GPIO 25/26/27` via `220 Ω`) + high-frequency `2.7/3.1 kHz` buzzer (`GPIO 19`). Designed for dense fence-line and residential coverage (~48.30 TND / $15.60 USD per node in prototype BOM).
    - **Reference Nodes (×2 per zone):** ESP32-WROOM + precision electrochemical cells (SO₂ / NO₂ / CO) + optical PM2.5/PM10 + BME280 (T/RH compensation) + 0.96" OLED (`SSD1306`) + high-lumen strobe + 105 dB siren (~141.80 TND / $45.70 USD per node in prototype BOM).
 2. **Edge Processing Layer:**
    - **5-Sample Median Filter:** Insertion sort on GPIO 34 (12-bit ADC, `0–4095`) eliminates transient sensor spikes.
@@ -51,18 +51,20 @@ ToxAlert TN targets five concrete Phase 2 engineering objectives:
 
 ### 3.1 Physical Prototype Firmware (`firmware/real_sentinel_lcd/real_sentinel_lcd.ino`)
 The physical node runs an upgraded, non-blocking ESP32 Arduino sketch designed specifically for real hardware operation:
-- **Auto-Detecting LCD 1602 I2C:** Automatically scans `0x27` and `0x3F` on I²C (`SDA=21, SCL=22`) and displays real-time state (`SAFE`, `WATCH`, `ALARM!`), raw 12-bit ADC value, Wi-Fi/MQTT status, and excess above baseline.
+- **Auto-Detecting LCD 1602 I2C:** Automatically scans `0x27` and `0x3F` on I²C (`SDA=21, SCL=22`), forces 100 kHz ESP32 pins after `lcd.init()`, and displays synchronized state text (`STATE: SAFE`, `STATE: WATCH`, `STATE: DANGER!`), raw 12-bit ADC value, and Wi-Fi/MQTT status (`NET:OK`).
 - **3.3V ADC Voltage Protection:** The MQ-135 `5V` analog output (`AO`) passes through an `R1 = 10 kΩ / R2 = 20 kΩ` resistor divider, safely scaling peak voltage to `≤ 3.33V` on `GPIO 34`.
-- **10-Second Warm-Up & Baseline Calibration:** Averages 20 clean MQ-135 samples after warm-up before arming thresholds.
-- **Offline-First Responsiveness:** Wi-Fi/MQTT reconnection checks run non-blocking every 5 s so local LEDs and the LCD never freeze if connectivity drops.
+- **High-Frequency Acoustic Alarm:** Drives `GPIO 19` with a non-blocking alternating `2700 / 3100 Hz` resonant piezo siren (matching piezo acoustic peaks instead of resetting low-frequency PWM in the loop) + optional active-buzzer DC mode (`BUZZER_IS_ACTIVE`).
+- **8-Second Warm-Up & Baseline Calibration:** Averages 20 clean MQ-135 samples after warm-up before arming thresholds.
+- **Offline-First Responsiveness:** Wi-Fi/MQTT reconnection checks run non-blocking every 5 s so local LEDs, LCD, and buzzer never freeze if connectivity drops.
 
 ### 3.2 Pin Mapping Reference
 
 | Peripheral | Pin / Interface | ESP32 GPIO | Purpose |
 |---|---|---|---|
 | MQ-135 Gas Module | `VCC / GND / AO` via `10kΩ / 20kΩ` divider | `VIN (5V) / GND / GPIO 34` | Safe 3.3V-capped analog gas reading (`0–4095`) |
-| LCD 1602 I2C | `VCC / GND / SDA / SCL` | `VIN (5V) / GND / GPIO 21 / GPIO 22` | Local field readout & live telemetry |
-| Green / Yellow / Red LEDs | Anode (+) via `220 Ω` | `GPIO 25 / GPIO 26 / GPIO 27` | Instant local visual state (`SAFE` / `WATCH` / `ALARM`) |
+| LCD 1602 I2C | `VCC / GND / SDA / SCL` | `VIN (5V) / GND / GPIO 21 / GPIO 22` | Synchronized local readout (`SAFE` / `WATCH` / `DANGER!`) & `NET:OK` |
+| Green / Yellow / Red LEDs | Anode (+) via `220 Ω` | `GPIO 25 / GPIO 26 / GPIO 27` | Instant local visual state (`SAFE` / `WATCH` / `DANGER!`) |
+| Piezo Buzzer | Signal `+` / `-` | `GPIO 19` / `GND` | Loud `2.7/3.1 kHz` alternating alarm siren during `DANGER!` |
 
 ---
 
@@ -84,7 +86,7 @@ The physical node runs an upgraded, non-blocking ESP32 Arduino sketch designed s
 
 | Test Case | Verification Method | Expected Observed Result |
 |---|---|---|
-| **Safe Gas Surrogate Test** | Place alcohol-based hand sanitizer inside a sealed bag near the MQ-135 sensor | ADC rises cleanly above baseline (`+250` → `WATCH`, `+700` → `ALARM`); LCD, LEDs (`25/26/27`), and dashboard radar + siren sync in `< 1 s` |
+| **Safe Gas Surrogate Test** | Place alcohol-based hand sanitizer inside a sealed bag near the MQ-135 sensor | ADC rises cleanly above baseline (`+250` → `WATCH`, `+700` → `DANGER!` / `ALARM`); LCD, LEDs (`25/26/27`), `2.7 kHz` buzzer (`19`), and dashboard radar sync in `< 1 s` |
 | **Two-Node Anti-False-Alarm Rule** | Trigger `Simulate Node 2 Leak` on dashboard | Starts in amber `WATCH (1/2 NODES)` before upgrading on second-node dispersion confirmation |
 | **Node Crash / Watchdog** | Click `Test Sensor Crash` or unplug ESP32 | Missing heartbeat triggers `NODE OFFLINE: SENTINEL_01` banner and marks node offline on map |
 | **Offline Local Continuity** | Disconnect Wi-Fi hotspot while exposing sensor | Local LEDs (`GPIO 25/26/27`) and LCD 1602 I2C continue working without interruption |

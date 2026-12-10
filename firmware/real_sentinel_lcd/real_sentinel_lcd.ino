@@ -7,9 +7,10 @@
  *   - MQ-135 VCC   -> ESP32 VIN (5V)
  *   - MQ-135 GND   -> ESP32 GND
  *   - MQ-135 AO    -> Voltage Divider (R1 = 10 kOhm to AO, R2 = 20 kOhm to GND) -> GPIO 34
- *   - Green LED    -> 220 Ohm -> GPIO 25 (SAFE)
- *   - Yellow LED   -> 220 Ohm -> GPIO 26 (WATCH)
- *   - Red LED      -> 220 Ohm -> GPIO 27 (ALARM)
+ *   - Green LED    -> 220 Ohm -> GPIO 25  (LCD: "STATE: SAFE")
+ *   - Yellow LED   -> 220 Ohm -> GPIO 26  (LCD: "STATE: WATCH")
+ *   - Red LED      -> 220 Ohm -> GPIO 27  (LCD: "STATE: DANGER!")
+ *   - Buzzer (+)   -> GPIO 19, (-) -> GND   (High-pitch 2.7/3.1 kHz alarm in DANGER!)
  *   - LCD 1602 I2C -> GND -> GND, VCC -> 5V (VIN), SDA -> GPIO 21, SCL -> GPIO 22
  *
  * BEFORE FLASHING:
@@ -17,6 +18,8 @@
  *   2. Install Arduino Libraries:
  *        - PubSubClient (by Nick O'Leary)
  *        - LiquidCrystal I2C (by Frank de Brabander)
+ *   3. Note: If LCD backlight is ON with no letters, turn the small blue screw on
+ *      the back of the LCD I2C backpack slowly until text appears clearly!
  */
 
 #include <Arduino.h>
@@ -38,21 +41,24 @@ const float NODE_LON    = 10.0880f;
 
 // ===================== 2. HARDWARE PINS ==========================
 #define PIN_GAS_ADC       34   // MQ-135 AO via 10k/20k voltage divider (0-3.33V safe)
-#define PIN_LED_SAFE      25   // Green LED (via 220 Ohm to GND)
-#define PIN_LED_WATCH     26   // Yellow LED (via 220 Ohm to GND)
-#define PIN_LED_ALARM     27   // Red LED (via 220 Ohm to GND)
+#define PIN_LED_SAFE      25   // Green LED (via 220 Ohm to GND) -> SAFE
+#define PIN_LED_WATCH     26   // Yellow LED (via 220 Ohm to GND) -> WATCH
+#define PIN_LED_ALARM     27   // Red LED (via 220 Ohm to GND) -> DANGER
 #define PIN_SDA           21   // LCD 1602 I2C SDA
 #define PIN_SCL           22   // LCD 1602 I2C SCL
 
-// Optional buzzer support (set to true only if a piezo buzzer is wired on PIN_BUZZER)
-#define ENABLE_BUZZER     false
-#define PIN_BUZZER        19
+// High-frequency acoustic alarm settings (change PIN_BUZZER if wired to another GPIO)
+#define ENABLE_BUZZER     true
+#define PIN_BUZZER        19    // Buzzer (+) -> GPIO 19, (-) -> GND
+#define BUZZER_IS_ACTIVE  false // false = passive piezo (2.7/3.1 kHz), true = active DC buzzer
+#define BUZZER_FREQ_HIGH  2700  // Primary resonant frequency (Hz) for loud piezo sound
+#define BUZZER_FREQ_ALT   3100  // Secondary high-pitch sweep frequency (Hz)
 
 // ===================== 3. TUNING & THRESHOLDS ====================
 #define FILTER_WINDOW     5
-#define WARMUP_SECONDS    10   // Short demo warm-up before locking clean baseline
+#define WARMUP_SECONDS    8    // Short warm-up before locking clean baseline
 #define THRESHOLD_WATCH   250  // ADC counts above baseline -> WATCH (Yellow)
-#define THRESHOLD_ALARM   700  // ADC counts above baseline -> ALARM (Red)
+#define THRESHOLD_ALARM   700  // ADC counts above baseline -> DANGER (Red)
 #define HYSTERESIS_CYCLES 3
 
 enum NodeState {
@@ -68,20 +74,34 @@ uint32_t lastTx = 0;
 uint32_t lastLcdRefresh = 0;
 uint32_t lastMqttAttempt = 0;
 uint32_t lastWifiAttempt = 0;
+uint32_t lastSirenToggle = 0;
+bool sirenHighPhase = false;
+bool buzzerRunning = false;
 
 LiquidCrystal_I2C* lcd = nullptr;
 WiFiClient netClient;
 PubSubClient mqtt(netClient);
 
 uint8_t detectLcdAddress() {
-    uint8_t candidates[2] = { 0x27, 0x3F };
-    for (int i = 0; i < 2; ++i) {
-        Wire.beginTransmission(candidates[i]);
-        if (Wire.endTransmission() == 0) {
-            return candidates[i];
+    uint8_t foundAddr = 0;
+    Serial.println("[i2c] Scanning I2C bus on SDA=21, SCL=22...");
+    for (uint8_t addr = 0x03; addr <= 0x77; ++addr) {
+        Wire.beginTransmission(addr);
+        uint8_t err = Wire.endTransmission();
+        if (err == 0) {
+            Serial.print("[i2c] Found device at 0x");
+            if (addr < 16) Serial.print("0");
+            Serial.println(addr, HEX);
+            if (foundAddr == 0 || addr == 0x27 || addr == 0x3F) {
+                foundAddr = addr;
+            }
         }
     }
-    return 0x27; // Default fallback
+    if (foundAddr == 0) {
+        Serial.println("[i2c] WARNING: No I2C device found! Check SDA(21), SCL(22), VCC(5V), GND.");
+        foundAddr = 0x27; // Default fallback
+    }
+    return foundAddr;
 }
 
 int readFilteredGas() {
@@ -105,40 +125,69 @@ int readFilteredGas() {
 }
 
 void setIndicators(NodeState s) {
-    digitalWrite(PIN_LED_SAFE,  s == STATE_NORMAL ? HIGH : LOW);
-    digitalWrite(PIN_LED_WATCH, s == STATE_WATCH  ? HIGH : LOW);
-    digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW);
+    digitalWrite(PIN_LED_SAFE,  s == STATE_NORMAL ? HIGH : LOW); // Green = SAFE
+    digitalWrite(PIN_LED_WATCH, s == STATE_WATCH  ? HIGH : LOW); // Yellow = WATCH
+    digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW); // Red = DANGER
 
 #if ENABLE_BUZZER
     if (s == STATE_ALARM) {
-        tone(PIN_BUZZER, 950);
-    } else {
+#if BUZZER_IS_ACTIVE
+        if (!buzzerRunning) {
+            digitalWrite(PIN_BUZZER, HIGH);
+            buzzerRunning = true;
+        }
+#else
+        uint32_t now = millis();
+        if (!buzzerRunning || (now - lastSirenToggle >= 240)) {
+            sirenHighPhase = buzzerRunning ? !sirenHighPhase : true;
+            tone(PIN_BUZZER, sirenHighPhase ? BUZZER_FREQ_HIGH : BUZZER_FREQ_ALT);
+            lastSirenToggle = now;
+            buzzerRunning = true;
+        }
+#endif
+    } else if (buzzerRunning) {
         noTone(PIN_BUZZER);
+        digitalWrite(PIN_BUZZER, LOW);
+        buzzerRunning = false;
+        sirenHighPhase = false;
     }
 #endif
 }
 
-void updateLcdDisplay(int raw, float excess, NodeState s) {
+void lcdPrintRow(uint8_t row, const char* text) {
     if (!lcd) return;
+    char padded[17];
+    snprintf(padded, sizeof(padded), "%-16.16s", text);
+    lcd->setCursor(0, row);
+    lcd->print(padded);
+}
 
-    const char* label = (s == STATE_NORMAL) ? "SAFE  " :
-                        (s == STATE_WATCH)  ? "WATCH " : "ALARM!";
+void updateLcdDisplay(int raw, float excess, NodeState s, bool forceClear) {
+    if (!lcd) return;
+    if (forceClear) {
+        lcd->clear();
+        delay(2);
+    }
 
     char line1[17];
     char line2[17];
 
-    // Line 1: State + Raw ADC reading (16 chars max)
-    snprintf(line1, sizeof(line1), "S1:%-6s %4d  ", label, raw);
+    // Line 1: State explicitly synchronized with Green / Yellow / Red LEDs
+    if (s == STATE_NORMAL) {
+        snprintf(line1, sizeof(line1), "STATE: SAFE     ");
+    } else if (s == STATE_WATCH) {
+        snprintf(line1, sizeof(line1), "STATE: WATCH    ");
+    } else {
+        snprintf(line1, sizeof(line1), "STATE: DANGER!  ");
+    }
 
-    // Line 2: Network status + Excess delta
-    const char* netStr = (WiFi.status() != WL_CONNECTED) ? "NO-WIFI" :
-                         (mqtt.connected() ? "MQTT:OK" : "MQTT:--");
-    snprintf(line2, sizeof(line2), "%-7s d:%+5d ", netStr, (int)excess);
+    // Line 2: Gas ADC value + Network link status (16 chars max)
+    const char* netStr = (WiFi.status() != WL_CONNECTED) ? "OFF" :
+                         (mqtt.connected() ? "OK " : "...");
+    snprintf(line2, sizeof(line2), "ADC:%4d NET:%-3.3s", raw, netStr);
 
-    lcd->setCursor(0, 0);
-    lcd->print(line1);
-    lcd->setCursor(0, 1);
-    lcd->print(line2);
+    lcdPrintRow(0, line1);
+    lcdPrintRow(1, line2);
 }
 
 void connectWiFiStep() {
@@ -174,6 +223,7 @@ void checkMqttStep() {
 void sendTelemetry(int raw, float base, NodeState s) {
     if (!mqtt.connected()) return;
 
+    // Dashboard expects NORMAL, WATCH, or ALARM
     const char* strState = (s == STATE_NORMAL) ? "NORMAL" :
                            (s == STATE_WATCH)  ? "WATCH"  : "ALARM";
 
@@ -190,15 +240,12 @@ void sendTelemetry(int raw, float base, NodeState s) {
 void calibrateBaselineWithWarmup() {
     for (int sec = WARMUP_SECONDS; sec > 0; --sec) {
         int val = readFilteredGas();
-        if (lcd) {
-            char l1[17], l2[17];
-            snprintf(l1, sizeof(l1), "ToxAlert TN Init");
-            snprintf(l2, sizeof(l2), "Warm:%2ds ADC:%4d", sec, val);
-            lcd->setCursor(0, 0);
-            lcd->print(l1);
-            lcd->setCursor(0, 1);
-            lcd->print(l2);
-        }
+        char l1[17], l2[17];
+        snprintf(l1, sizeof(l1), "ToxAlert TN Init");
+        snprintf(l2, sizeof(l2), "Warm:%2ds ADC:%4d", sec, val);
+        lcdPrintRow(0, l1);
+        lcdPrintRow(1, l2);
+
         Serial.print("[init] warmup ");
         Serial.print(sec);
         Serial.print("s raw=");
@@ -219,6 +266,7 @@ void calibrateBaselineWithWarmup() {
 
 void setup() {
     Serial.begin(115200);
+    delay(200);
     analogReadResolution(12);
 
     pinMode(PIN_LED_SAFE, OUTPUT);
@@ -228,22 +276,48 @@ void setup() {
     pinMode(PIN_BUZZER, OUTPUT);
 #endif
 
+    // Initialize ESP32 I2C at reliable 100 kHz for jumper wires
     Wire.begin(PIN_SDA, PIN_SCL);
+    Wire.setClock(100000);
+    delay(50);
+
     uint8_t lcdAddr = detectLcdAddress();
-    Serial.print("[lcd] detected I2C address: 0x");
+    Serial.print("[lcd] Using I2C address: 0x");
     Serial.println(lcdAddr, HEX);
 
     lcd = new LiquidCrystal_I2C(lcdAddr, 16, 2);
     lcd->init();
+    delay(50);
+    // Re-ensure ESP32 I2C pins remain bound in case library called Wire.begin()
+    Wire.begin(PIN_SDA, PIN_SCL);
+    Wire.setClock(100000);
     lcd->backlight();
     lcd->clear();
+    delay(10);
+
+    // Immediate LCD boot test message + brief high-frequency buzzer chirp check
+    lcdPrintRow(0, "ToxAlert TN Ready");
+    lcdPrintRow(1, "Booting Sensor..");
+#if ENABLE_BUZZER
+    digitalWrite(PIN_BUZZER, LOW);
+#if BUZZER_IS_ACTIVE
+    digitalWrite(PIN_BUZZER, HIGH);
+    delay(120);
+    digitalWrite(PIN_BUZZER, LOW);
+#else
+    tone(PIN_BUZZER, BUZZER_FREQ_HIGH);
+    delay(120);
+    noTone(PIN_BUZZER);
+#endif
+#endif
+    delay(1100);
 
     setIndicators(STATE_NORMAL);
     connectWiFiStep();
     mqtt.setServer(MQTT_HOST, MQTT_PORT);
 
     calibrateBaselineWithWarmup();
-    if (lcd) lcd->clear();
+    updateLcdDisplay((int)baseline, 0.0f, state, true);
 }
 
 void loop() {
@@ -297,7 +371,7 @@ void loop() {
     setIndicators(state);
 
     if (stateChanged || (millis() - lastLcdRefresh >= 350)) {
-        updateLcdDisplay(raw, excess, state);
+        updateLcdDisplay(raw, excess, state, stateChanged);
         lastLcdRefresh = millis();
     }
 

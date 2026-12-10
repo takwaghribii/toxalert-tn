@@ -22,8 +22,8 @@ See [docs/architecture.md](docs/architecture.md) for detailed pinouts, communica
 ```text
 toxalert/
 ├── firmware/
-│   ├── real_sentinel_lcd/          # Physical hardware ESP32 + MQ-135 (10k/20k divider) + LCD 1602 I2C
-│   │   ├── real_sentinel_lcd.ino   # GPIO 34 ADC, GPIO 25/26/27 LEDs, GPIO 21/22 LCD, MQTT
+│   ├── real_sentinel_lcd/          # Physical hardware ESP32 + MQ-135 (10k/20k divider) + LCD 1602 I2C + Buzzer
+│   │   ├── real_sentinel_lcd.ino   # GPIO 34 ADC, GPIO 25/26/27 LEDs, GPIO 19 Buzzer, GPIO 21/22 LCD, MQTT
 │   │   └── libraries.txt           # PubSubClient, LiquidCrystal I2C
 │   ├── sentinel_node/              # Wokwi screening node simulation
 │   │   ├── sentinel_node.ino       # Edge FSM, median filter, adaptive baseline

@@ -34,7 +34,7 @@
   <text x="190" y="168" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Sentinel Nodes (x6 Fence-line)</text>
   <text x="64" y="190" fill="#cbd5e1" font-size="11.5">• ESP32 + MQ-135 (10k/20k -&gt; GPIO 34)</text>
   <text x="64" y="210" fill="#cbd5e1" font-size="11.5">• LCD 1602 I2C (SDA 21 / SCL 22, 5V)</text>
-  <text x="64" y="230" fill="#cbd5e1" font-size="11.5">• LEDs (GPIO 25/26/27 via 220 Ohm)</text>
+  <text x="64" y="230" fill="#cbd5e1" font-size="11.5">• LEDs (25/26/27) + 2.7kHz Buzzer (19)</text>
   <text x="64" y="250" fill="#cbd5e1" font-size="11.5">• Edge DSP: 5-pt Median + EMA Baseline</text>
   <text x="64" y="270" fill="#10b981" font-size="11.5" font-weight="600">• FSM: NORMAL -&gt; WATCH -&gt; ALARM</text>
   <text x="64" y="290" fill="#94a3b8" font-size="11">• Power: Solar 5V/2W + LiFePO4 3.2V (72h)</text>

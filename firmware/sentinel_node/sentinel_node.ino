@@ -18,6 +18,8 @@
 #define THRESHOLD_WATCH   250
 #define THRESHOLD_ALARM   700
 #define HYSTERESIS_CYCLES 3
+#define BUZZER_FREQ_HIGH  2700
+#define BUZZER_FREQ_ALT   3100
 
 const float NODE_LAT    = 33.9145f;
 const float NODE_LON    = 10.0880f;
@@ -38,6 +40,9 @@ NodeState state = STATE_NORMAL;
 float baseline = 500.0f;
 int recoveryTicks = 0;
 uint32_t lastTx = 0;
+uint32_t lastSirenToggle = 0;
+bool sirenHighPhase = false;
+bool buzzerRunning = false;
 
 WiFiClient netClient;
 PubSubClient mqtt(netClient);
@@ -67,9 +72,17 @@ void setIndicators(NodeState s) {
     digitalWrite(PIN_LED_ALARM, s == STATE_ALARM  ? HIGH : LOW);
 
     if (s == STATE_ALARM) {
-        tone(PIN_BUZZER, 950);
-    } else {
+        uint32_t now = millis();
+        if (!buzzerRunning || (now - lastSirenToggle >= 240)) {
+            sirenHighPhase = buzzerRunning ? !sirenHighPhase : true;
+            tone(PIN_BUZZER, sirenHighPhase ? BUZZER_FREQ_HIGH : BUZZER_FREQ_ALT);
+            lastSirenToggle = now;
+            buzzerRunning = true;
+        }
+    } else if (buzzerRunning) {
         noTone(PIN_BUZZER);
+        buzzerRunning = false;
+        sirenHighPhase = false;
     }
 }
 
